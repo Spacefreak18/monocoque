@@ -33,11 +33,11 @@ void SetSettingsFromParameters(Parameters* p, MonocoqueSettings* ms, char* confi
     {
         if(p->user_specified_config_dir == true && does_directory_exist(p->config_dirpath))
         {
-            asprintf(&ms->config_str, "%s/%s", p->config_dirpath, "monocoque.config");
+            int e = asprintf(&ms->config_str, "%s/%s", p->config_dirpath, "monocoque.config");
         }
         else
         {
-            asprintf(&ms->config_str, "%s%s", configdir_str, "monocoque.config");
+            int e = asprintf(&ms->config_str, "%s%s", configdir_str, "monocoque.config");
         }
     }
 
@@ -52,7 +52,7 @@ void SetSettingsFromParameters(Parameters* p, MonocoqueSettings* ms, char* confi
         ms->log_filename_str = strdup("monocoque.log");
     }
 
-    asprintf(&ms->tyre_diameter_config, "%s%s", cachedir_str, "diameters.config");
+    int e = asprintf(&ms->tyre_diameter_config, "%s%s", cachedir_str, "diameters.config");
     ms->fps = p->fps;
 
     ms->verbosity_count = p->verbosity_count;
