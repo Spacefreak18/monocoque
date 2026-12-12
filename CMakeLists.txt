@@ -8,7 +8,16 @@ endif()
 
 
 SET_SOURCE_FILES_PROPERTIES( src/monocoque.c PROPERTIES LANGUAGE C)
+set(default_build_type "Release")
 #set(CMAKE_BUILD_TYPE Debug)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  message(STATUS "Setting build type to '${default_build_type}' as none was specified.")
+  set(CMAKE_BUILD_TYPE "${default_build_type}" CACHE
+      STRING "Choose the type of build." FORCE)
+  # Set the possible values of build type for cmake-gui
+  set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS
+    "Debug" "Release")
+endif()
 
 option(BUILD_GUI "Build GUI support" OFF)
 option(BUILD_SHARED "Build monocoque shared library" OFF)
@@ -81,6 +90,7 @@ if(BUILD_GUI)
     add_executable(monocoque-gui src/monocoque/monocoque-gui.c)
     set_target_properties(monocoque-gui PROPERTIES OUTPUT_NAME gmonocoque)
 endif()
+add_compile_options(-O2)
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(LIBPROCPS libprocps)
@@ -171,6 +181,7 @@ else() # GCC/Clang warning option
     enable_cxx_compiler_flag_if_supported("-pedantic")
     # enable 'extra' strict warnings
     enable_cxx_compiler_flag_if_supported("-Wextra")
+    enable_cxx_compiler_flag_if_supported("-Wunused-result")
     # enable sign conversion warnings
     enable_cxx_compiler_flag_if_supported("-Wsign-conversion")
     # enable warnings about mistakes in Doxygen documentation
@@ -190,6 +201,12 @@ else() # GCC/Clang warning option
         enable_cxx_compiler_flag_if_supported("-Wno-error=unused-but-set-variable")
     endif()
 endif()
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_compile_definitions(_FORTIFY_SOURCE=3)
+endif()
+set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -O3")
+set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -Og")
 
 # library
 # unit tests --only enable if requested AND we're not building as a sub-project
