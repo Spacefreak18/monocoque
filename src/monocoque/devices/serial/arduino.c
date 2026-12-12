@@ -188,8 +188,8 @@ int arduino_simled_update(SerialDevice* serialdevice, SimData* simdata)
     int result = 1;
 
     int total_leds = serialdevice->numleds;
-    size_t bufsize = (total_leds * 3) + 14;
-    char bytes[bufsize];
+    uint8_t bufsize = (total_leds * 3) + 14;
+    uint8_t bytes[bufsize];
     int endled = serialdevice->endled;
     int startled = serialdevice->startled;
     if(endled == 0)
@@ -354,8 +354,8 @@ int arduino_customled_update(SerialDevice* serialdevice, SimData* simdata)
 
 int arduino_customled_free(SerialDevice* serialdevice, bool lua)
 {
-    size_t bufsize = (serialdevice->numleds * 3) + 14;
-    char bytes[bufsize];
+    uint8_t bufsize = (serialdevice->numleds * 3) + 14;
+    uint8_t bytes[bufsize];
     int endled = serialdevice->endled;
     int startled = serialdevice->startled;
     if(endled == 0)
