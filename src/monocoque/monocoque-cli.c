@@ -30,10 +30,18 @@ void SetSettingsFromParameters(Parameters* p, MonocoqueSettings* ms, char* confi
         if(p->user_specified_config_dir == true && does_directory_exist(p->config_dirpath))
         {
             int e = asprintf(&ms->config_str, "%s/%s", p->config_dirpath, "monocoque.config");
+            if(e == -1)
+            {
+                slogw("Error allocationing string %s", "ConfigPath");
+            }
         }
         else
         {
             int e = asprintf(&ms->config_str, "%s%s", configdir_str, "monocoque.config");
+            if(e == -1)
+            {
+                slogw("Error allocationing string %s", "ConfigDir");
+            }
         }
     }
 
@@ -49,6 +57,10 @@ void SetSettingsFromParameters(Parameters* p, MonocoqueSettings* ms, char* confi
     }
 
     int e = asprintf(&ms->tyre_diameter_config, "%s%s", cachedir_str, "diameters.config");
+    if(e == -1)
+    {
+        slogw("Error allocationing string %s", "diameters.config");
+    }
 
     ms->lua_test = false;
     if(p->user_specified_test_file == true && does_file_exist(p->test_file_path_str))
