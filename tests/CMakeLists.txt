@@ -3,11 +3,11 @@
 # tools live in tests/manual/ instead and are never built by this file.
 
 add_executable(confighelper_test confighelper_test.c)
-# helper (confighelper.c specifically) references slog/xml2/simulatorapi
+# helper (confighelper.c specifically) references muta/simulatorapi
 # symbols elsewhere in the same translation unit — static libs resolve per
 # object file, so all of these are needed even though this test only
 # exercises strtodevsubsubtype.
-target_link_libraries(confighelper_test helper config slog xml2 simulatorapi m ${PROC_LIBS})
+target_link_libraries(confighelper_test helper config muta simulatorapi m ${PROC_LIBS})
 add_test(NAME confighelper_test COMMAND confighelper_test)
 
 # Module-focused hardware-free device unit tests. Each target compiles exactly
@@ -19,7 +19,7 @@ function(add_driver_test name source)
     set(target "${target}_test")
     add_executable(${target} devices/${name}_test.c
         ${PROJECT_SOURCE_DIR}/src/monocoque/devices/${source})
-    target_link_libraries(${target} PRIVATE PkgConfig::CMOCKA slog m Lua::Lua)
+    target_link_libraries(${target} PRIVATE PkgConfig::CMOCKA muta m Lua::Lua)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang" AND UNIX AND NOT APPLE)
         target_compile_options(${target} PRIVATE -ffunction-sections -fdata-sections)
         target_link_options(${target} PRIVATE -Wl,--gc-sections)

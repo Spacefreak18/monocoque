@@ -11,8 +11,7 @@ set(helper_source_files
   orcania/include/orcania.h
 )
 
-set(LIBXML_INCLUDE_DIR /usr/include/libxml2)
-include_directories("." ${LIBXML_INCLUDE_DIR} "orcania/include")
+include_directories("." "orcania/include")
 
 add_library(helper STATIC ${helper_source_files})
 
