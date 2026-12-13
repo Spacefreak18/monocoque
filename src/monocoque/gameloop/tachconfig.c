@@ -16,7 +16,7 @@
 
 #include "../devices/simdevice.h"
 #include "../simulatorapi/simapi/simapi/simdata.h"
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 
 #define DEFAULT_UPDATE_RATE      30.0
 

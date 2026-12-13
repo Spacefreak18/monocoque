@@ -6,7 +6,7 @@
 #include "simagicp1000.h"
 
 #include "../../helper/confighelper.h"
-#include "../../slog/slog.h"
+#include "../../muta/include/muta.h"
 
 #define SIMAGIC_VENDOR_ID          0x0483
 #define SIMAGIC_PRODUCT_ID_P1000   0x0525
@@ -20,12 +20,12 @@ int senddevreport(USBDevice* usbdevice, unsigned char* buf, size_t bufsize)
     if (usbdevice->handle)
     {
         res = hid_send_feature_report(usbdevice->handle, buf, SIMAGIC_P1000_BUFSIZE);
-        slogd("sent %i bytes to %s", bufsize, SIMAGICP1000DEVSTRING);
-        slogt("sent bytes %02x %02x %02x %02x %02x %02x %02x", buf[0], buf[1], buf[2], buf[3], buf[4], buf[5], buf[6]);
+        mlogd("sent %i bytes to %s", bufsize, SIMAGICP1000DEVSTRING);
+        mlogt("sent bytes %02x %02x %02x %02x %02x %02x %02x", buf[0], buf[1], buf[2], buf[3], buf[4], buf[5], buf[6]);
     }
     else
     {
-        slogd("no handle");
+        mlogd("no handle");
     }
     return res != bufsize;
 }
@@ -94,7 +94,7 @@ int simagicp1000_free(USBDevice* usbdevice)
 
 int simagicp1000_init(USBDevice* usbdevice)
 {
-    slogi("initializing %s...", SIMAGICP1000DEVSTRING);
+    mlogi("initializing %s...", SIMAGICP1000DEVSTRING);
 
     int res = 0;
 
@@ -104,7 +104,7 @@ int simagicp1000_init(USBDevice* usbdevice)
 
     if (!usbdevice->handle)
     {
-        sloge("Could not find attached %s", SIMAGICP1000DEVSTRING);
+        mloge("Could not find attached %s", SIMAGICP1000DEVSTRING);
         res = hid_exit();
         return 1;
     }
@@ -124,13 +124,13 @@ int simagicp1000_init(USBDevice* usbdevice)
         bytes[6] = 0x01;
         bytes[7] = 0x02;
         res = senddevreport(usbdevice, bytes, SIMAGIC_P1000_BUFSIZE);
-        slogd("Initialization returned %i", res);
+        mlogd("Initialization returned %i", res);
         if(res != 0)
         {
-            slogw("Problem with initialization of %s", SIMAGICP1000DEVSTRING);
+            mlogw("Problem with initialization of %s", SIMAGICP1000DEVSTRING);
         }
     }
 
-    slogd("Found %s...", SIMAGICP1000DEVSTRING);
+    mlogd("Found %s...", SIMAGICP1000DEVSTRING);
     return res;
 }

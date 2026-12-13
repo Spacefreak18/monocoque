@@ -4,7 +4,7 @@
 #include <hidapi/hidapi.h>
 
 #include "cammusc5.h"
-#include "../../../slog/slog.h"
+#include "../../../muta/include/muta.h"
 
 const int cammusc5_hidupdate_buf_size = 14;
 const int num_avail_leds = 9;
@@ -55,14 +55,14 @@ int cammusc5_update(USBDevice* usbdevice, int maxrpm, int rpm, int gear, int vel
     // byte 4 is gear
     bytes[4] = gear-1;
 
-    slogt("writing bytes x%02xx%02xx%02xx%02xx%02x from rpm %i velocity %i gear %i", bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], rpm, velocity, gear);
+    mlogt("writing bytes x%02xx%02xx%02xx%02xx%02x from rpm %i velocity %i gear %i", bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], rpm, velocity, gear);
     if (usbdevice->handle)
     {
         res = hid_write(usbdevice->handle, bytes, cammusc5_hidupdate_buf_size);
     }
     else
     {
-        slogd("no handle");
+        mlogd("no handle");
     }
 
     return res;
@@ -80,7 +80,7 @@ int cammusc5_free(USBDevice* usbdevice)
 
 int cammusc5_init(USBDevice* usbdevice)
 {
-    slogi("initializing cammus c5 wheel...");
+    mlogi("initializing cammus c5 wheel...");
 
     int res = 0;
 
@@ -90,10 +90,10 @@ int cammusc5_init(USBDevice* usbdevice)
 
     if (!usbdevice->handle)
     {
-        sloge("Could not find attached Cammus C5 Wheel");
+        mloge("Could not find attached Cammus C5 Wheel");
         res = hid_exit();
         return 1;
     }
-    slogd("Found Cammus C5 Wheel...");
+    mlogd("Found Cammus C5 Wheel...");
     return res;
 }

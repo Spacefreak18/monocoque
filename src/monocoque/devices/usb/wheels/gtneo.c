@@ -5,7 +5,7 @@
 
 #include "gtneo.h"
 #include <string.h>
-#include "../../../slog/slog.h"
+#include "../../../muta/include/muta.h"
 #include "../../luahelper.h"
 
 // Simagic allows setting any led, therefore LED index should be defined.
@@ -171,7 +171,7 @@ int simagic_gtneo_init(USBDevice* wheeldevice, const char* luafile)
 {
     wheeldevice->u.wheeldevice.useLua = false;
 
-    slogi("initializing Simagic GT Neo wheel...");
+    mlogi("initializing Simagic GT Neo wheel...");
 
     int res = 0;
 
@@ -181,13 +181,13 @@ int simagic_gtneo_init(USBDevice* wheeldevice, const char* luafile)
 
     if (!wheeldevice->handle)
     {
-        sloge("Could not find attached GT Neo Wheel");
+        mloge("Could not find attached GT Neo Wheel");
         res = hid_exit();
         return 1;
     }
-    slogd("Found Simagic GT Neo Wheel...");
+    mlogd("Found Simagic GT Neo Wheel...");
 
-    slogt("Using lua file");
+    mlogt("Using lua file");
 
     lua_State* L = luaL_newstate();
     luaL_openlibs(L);
@@ -198,7 +198,7 @@ int simagic_gtneo_init(USBDevice* wheeldevice, const char* luafile)
     if (status) {
         /* If something went wrong, error message is at the top of */
         /* the stack */
-        sloge("There is an issue with your lua script");
+        mloge("There is an issue with your lua script");
         fprintf(stderr, "Couldn't load file: %s\n", lua_tostring(L, -1));
         lua_close(L);
         return -1;

@@ -14,7 +14,7 @@
 #include "serial/moza_ks_pro_wheel.h"
 #include "../helper/parameters.h"
 #include "../simulatorapi/simapi/simapi/simdata.h"
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 
 #define KPHTOMPH .621317
 
@@ -101,7 +101,7 @@ int arduino_shiftlights_update(SimDevice* this, SimData* simdata)
 
     serialdevice->u.shiftlightsdata.litleds = litleds;
     //serialdevice->u.shiftlightsdata.rpm = simdata->rpms;
-    slogt("Updating arduino device lights to %i", serialdevice->u.shiftlightsdata.litleds);
+    mlogt("Updating arduino device lights to %i", serialdevice->u.shiftlightsdata.litleds);
     // we can add configs to set all the colors
     // i can move the size to the initialization since it should not change
     size_t size = sizeof(ShiftLightsData);
@@ -120,10 +120,10 @@ int arduino_simwind_update(SimDevice* this, SimData* simdata)
     // sending over as mph, when you consider 255mph to be a reasonable upper limit
     serialdevice->u.simwinddata.velocity = ceil(simdata->velocity*KPHTOMPH);
 
-    slogt("Updating arduino device speed to %i", serialdevice->u.simwinddata.velocity);
+    mlogt("Updating arduino device speed to %i", serialdevice->u.simwinddata.velocity);
 
     serialdevice->u.simwinddata.fanpower = (int)(serialdevice->fanpower * 255);
-    slogt("Sending fanpower: %i (from config: %f)", serialdevice->u.simwinddata.fanpower, serialdevice->fanpower);
+    mlogt("Sending fanpower: %i (from config: %f)", serialdevice->u.simwinddata.fanpower, serialdevice->fanpower);
     size_t size = sizeof(SimWindData);
 
     result = serial_update_status(arduino_update(serialdevice, &serialdevice->u.simwinddata, size));
@@ -137,7 +137,7 @@ int arduino_simhaptic_update(SimDevice* this, SimData* simdata)
 
     int result = 0;
 
-    slogt("arduino haptic device updating");
+    mlogt("arduino haptic device updating");
     serialdevice->u.simhapticdata.motor1 = 0;
     serialdevice->u.simhapticdata.motor2 = 0;
     serialdevice->u.simhapticdata.motor3 = 0;
@@ -162,14 +162,14 @@ int arduino_simhaptic_update(SimDevice* this, SimData* simdata)
         {
             serialdevice->u.simhapticdata.effect1 = effectspeed;
             serialdevice->u.simhapticdata.motor1 = 1;
-            slogt("Updating arduino haptic device with effect type %i speed motor speed %i on motor %i from original effect %f with ampfactor %f", this->hapticeffect.effecttype, serialdevice->u.simhapticdata.effect1, 1, rplay, serialdevice->ampfactor);
+            mlogt("Updating arduino haptic device with effect type %i speed motor speed %i on motor %i from original effect %f with ampfactor %f", this->hapticeffect.effecttype, serialdevice->u.simhapticdata.effect1, 1, rplay, serialdevice->ampfactor);
         }
         // motor 3
         if (motor == 2 || motor == 6 || motor == 8 || motor == 9 || motor == 10 || motor == 11 || motor == 12 || motor == 14)
         {
             serialdevice->u.simhapticdata.effect3 = effectspeed;
             serialdevice->u.simhapticdata.motor3 = 1;
-            slogt("Updating arduino haptic device with effect type %i speed motor speed %i on motor %i from original effect %f with ampfactor %f", this->hapticeffect.effecttype, serialdevice->u.simhapticdata.effect3, 3, rplay, serialdevice->ampfactor);
+            mlogt("Updating arduino haptic device with effect type %i speed motor speed %i on motor %i from original effect %f with ampfactor %f", this->hapticeffect.effecttype, serialdevice->u.simhapticdata.effect3, 3, rplay, serialdevice->ampfactor);
         }
         serialdevice->hapticstate = play;
     }
@@ -199,7 +199,7 @@ int serialdev_free(SimDevice* this)
 
             size_t size = sizeof(SimHapticData);
             monocoque_serial_write_block(serialdevice->id, &serialdevice->u.simhapticdata, size, 9000);
-            slogi("set zero to arduino device");
+            mlogi("set zero to arduino device");
             break;
         case ARDUINODEV__SIMLED__CUSTOM:
             //arduino_customled_free(serialdevice, true);
@@ -231,7 +231,7 @@ int serial_wheel_free(SimDevice* this)
 
 int serialdev_init(SerialDevice* serialdevice, DeviceSettings* ds, SimInfo* siminfo)
 {
-    slogi("initializing serial device on port %s to %i...", ds->dev, ds->serialdevsettings.baud);
+    mlogi("initializing serial device on port %s to %i...", ds->dev, ds->serialdevsettings.baud);
     int error = 0;
 
 
@@ -300,13 +300,13 @@ SerialDevice* new_serial_device(DeviceSettings* ds, MonocoqueSettings* ms, SimIn
     this->type = SERIALDEV_ARDUINO;
     int error = 0;
 
-    slogt("Attempting to configure arduino device with subtype: %i", ds->dev_subtype);
+    mlogt("Attempting to configure arduino device with subtype: %i", ds->dev_subtype);
     switch (ds->dev_subtype) {
         case (SIMDEVTYPE_SHIFTLIGHTS):
             this->devicetype = ARDUINODEV__SHIFTLIGHTS;
             this->numlights = ds->serialdevsettings.numlights;
             this->m.vtable = &arduino_shiftlights_vtable;
-            slogi("Initializing arduino device for shiftlights.");
+            mlogi("Initializing arduino device for shiftlights.");
             break;
         case (SIMDEVTYPE_SIMLED):
 
@@ -316,7 +316,7 @@ SerialDevice* new_serial_device(DeviceSettings* ds, MonocoqueSettings* ms, SimIn
                 this->startled = ds->serialdevsettings.startled;
                 this->endled = ds->serialdevsettings.endled;
                 this->m.vtable = &arduino_simled_custom_vtable;
-                slogi("Initializing arduino device for custom simled.");
+                mlogi("Initializing arduino device for custom simled.");
             }
             else
             {
@@ -325,19 +325,19 @@ SerialDevice* new_serial_device(DeviceSettings* ds, MonocoqueSettings* ms, SimIn
                 this->startled = ds->serialdevsettings.startled;
                 this->endled = ds->serialdevsettings.endled;
                 this->m.vtable = &arduino_simled_vtable;
-                slogi("Initializing arduino device for simled.");
+                mlogi("Initializing arduino device for simled.");
             }
             break;
         case (SIMDEVTYPE_SIMWIND):
             this->devicetype = ARDUINODEV__SIMWIND;
             this->m.vtable = &arduino_simwind_vtable;
             this->fanpower = ds->serialdevsettings.fanpower;
-            slogi("Initializing arduino devices for sim wind with fanpower: %f", this->fanpower);
+            mlogi("Initializing arduino devices for sim wind with fanpower: %f", this->fanpower);
             break;
         case (SIMDEVTYPE_ARDUINOCUSTOM):
             this->devicetype = ARDUINODEV__CUSTOM;
             this->m.vtable = &arduino_custom_vtable;
-            slogi("Initializing custom arduino device.");
+            mlogi("Initializing custom arduino device.");
             break;
         case (SIMDEVTYPE_SERIALHAPTIC):
             if(siminfo->SimSupportsHapticEffects == false)
@@ -357,7 +357,7 @@ SerialDevice* new_serial_device(DeviceSettings* ds, MonocoqueSettings* ms, SimIn
             this->hapticstate = 0;
             this->ampfactor = ds->serialdevsettings.ampfactor;
             this->fanpower = ds->serialdevsettings.fanpower;
-            slogi("Initializing arduino device for haptic effects.");
+            mlogi("Initializing arduino device for haptic effects.");
             break;
         case (SIMDEVTYPE_SERIALWHEEL):
             this->type = SERIALDEV_WHEEL;
@@ -365,19 +365,19 @@ SerialDevice* new_serial_device(DeviceSettings* ds, MonocoqueSettings* ms, SimIn
             switch (ds->dev_subsubtype) {
 
                 case SIMDEVSUBTYPE_MOZA_NEW:
-                  slogi("Initializing new firmware Moza serial wheel device.");
+                  mlogi("Initializing new firmware Moza serial wheel device.");
                   this->devicetype = SERIALDEV__MOZA_NEW;
                   this->m.vtable = &serialwheel_vtable;
                   break;
                 case SIMDEVSUBTYPE_MOZA_KS_PRO_WHEEL:
-                  slogi("Initializing new firmware Moza serial wheel device.");
+                  mlogi("Initializing new firmware Moza serial wheel device.");
                   this->devicetype = SERIALDEV__MOZA_KS_PRO_WHEEL;
                   this->m.vtable = &serialwheel_vtable;
                   break;
                 case SIMDEVSUBTYPE_MOZAR5:
                 default:
                   //move this stuff to wheeldevice or it's own serial wheel device module
-                  slogi("Initializing Moza serial wheel device.");
+                  mlogi("Initializing Moza serial wheel device.");
                   this->devicetype = SERIALDEV__MOZAR5;
                   this->m.vtable = &serialwheel_vtable;
                   break;
@@ -388,19 +388,19 @@ SerialDevice* new_serial_device(DeviceSettings* ds, MonocoqueSettings* ms, SimIn
     {
         this->m.hapticeffect.threshold = ds->hapticsettings.threshold;
         this->m.hapticeffect.effecttype = ds->hapticsettings.effect_type;
-        slogt("Haptic effect: %i %i", this->m.hapticeffect.effecttype, ds->hapticsettings.effect_type);
+        mlogt("Haptic effect: %i %i", this->m.hapticeffect.effecttype, ds->hapticsettings.effect_type);
         this->m.hapticeffect.tyre = ds->hapticsettings.tyre;
     }
 
     if(error == 0)
     {
-        slogi("Starting serial device initialization");
+        mlogi("Starting serial device initialization");
         error = serialdev_init(this, ds, siminfo);
     }
 
     if (error != 0)
     {
-        slogw("Did not initialize serial device due to error code %i", error);
+        mlogw("Did not initialize serial device due to error code %i", error);
         free(this);
         return NULL;
     }

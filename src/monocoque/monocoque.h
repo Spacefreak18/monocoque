@@ -31,6 +31,6 @@ unsigned int monocoque_api_version(void);
 #include "devices/simdevice.h"
 #include "devices/sound.h"
 #include "simulatorapi/simapi/simapi/simdata.h"
-#include "slog/slog.h"
+#include "muta/include/muta.h"
 
 #endif /* MONOCOQUE_H */

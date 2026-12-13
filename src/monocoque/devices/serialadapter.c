@@ -4,7 +4,7 @@
 #include <ctype.h>
 
 #include "serialadapter.h"
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 
 int msastrcicmp(char const *a, char const *b)
 {
@@ -25,7 +25,7 @@ int check(enum sp_return result)
             return result;
         case SP_ERR_FAIL:
             error_message = sp_last_error_message();
-            sloge("error: serial write failed: %s", error_message);
+            mloge("error: serial write failed: %s", error_message);
             sp_free_error_message(error_message);
             return result;
         case SP_ERR_SUPP:
@@ -48,7 +48,7 @@ int monocoque_serial_free(SerialDevice* serialdevice)
     {
         while(monocoque_serial_dev.busy == true)
         {
-            slogt("hopefully this doesn't happen long");
+            mlogt("hopefully this doesn't happen long");
             continue;
         }
 
@@ -57,7 +57,7 @@ int monocoque_serial_free(SerialDevice* serialdevice)
 
         if(monocoque_serial_devices[serialdevice->id].refs == 0)
         {
-            slogd("freeing physical device %s", monocoque_serial_devices[serialdevice->id].portname);
+            mlogd("freeing physical device %s", monocoque_serial_devices[serialdevice->id].portname);
             sp_close(monocoque_serial_devices[serialdevice->id].port);
             sp_free_port(monocoque_serial_devices[serialdevice->id].port);
             free(monocoque_serial_devices[serialdevice->id].portname);
@@ -81,7 +81,7 @@ int monocoque_serial_free(SerialDevice* serialdevice)
 int monocoque_wait_for_event(uint8_t serialdevicenum, int event)
 {
 
-    slogt("serial device id %i", serialdevicenum);
+    mlogt("serial device id %i", serialdevicenum);
     monocoque_serial_device monocoque_serial_dev = monocoque_serial_devices[serialdevicenum];
 
     int retval;
@@ -93,18 +93,18 @@ int monocoque_wait_for_event(uint8_t serialdevicenum, int event)
         retval = sp_add_port_events(eventSet, monocoque_serial_dev.port, event);
         if (retval == SP_OK)
         {
-            slogd("set event on port");
+            mlogd("set event on port");
             retval = sp_wait(eventSet, 5000);
         }
         else
         {
-            sloge("Unable to add events to port.");
+            mloge("Unable to add events to port.");
             retval = -1;
         }
     }
     else
     {
-        sloge("Unable to create new event set.");
+        mloge("Unable to create new event set.");
         retval = -1;
     }
     sp_free_event_set(eventSet);
@@ -122,12 +122,12 @@ int monocoque_input_wait(uint8_t serialdevicenum)
 static monocoque_serial_device* monocoque_get_serial_device(uint8_t serialdevicenum)
 {
     monocoque_serial_device* dev = &monocoque_serial_devices[serialdevicenum];
-    slogt("serial device id %i", serialdevicenum);
-    slogt("port name: %s, busy %i, open %i, openfail %i", dev->portname, dev->busy, dev->open, dev->openfail);
+    mlogt("serial device id %i", serialdevicenum);
+    mlogt("port name: %s, busy %i, open %i, openfail %i", dev->portname, dev->busy, dev->open, dev->openfail);
     
     if(dev->port == NULL)
     {
-        sloge("port is null");
+        mloge("port is null");
     }
     
     return dev;
@@ -145,10 +145,10 @@ int monocoque_serial_write(uint8_t serialdevicenum, void* data, size_t size, int
     }
     else
     {
-        slogw("serial device data update ignored due to busy or lost device");
+        mlogw("serial device data update ignored due to busy or lost device");
         result = -1;
     }
-    slogt("write result is %i", result);
+    mlogt("write result is %i", result);
     dev->busy = false;
     return result;
 }
@@ -162,13 +162,13 @@ int monocoque_serial_write_block(uint8_t serialdevicenum, void* data, size_t siz
     {
         while(dev->busy == true)
         {
-            slogt("hopefully this doesn't happen long");
+            mlogt("hopefully this doesn't happen long");
             continue;
         }
 
         dev->busy = true;
         result = sp_blocking_write(dev->port, data, size, timeout);
-        slogi("actually performed write");
+        mlogi("actually performed write");
     }
 
     dev->busy = false;
@@ -184,13 +184,13 @@ int monocoque_serial_read_block(uint8_t serialdevicenum, void* data, size_t size
     {
         while(dev->busy == true)
         {
-            slogt("hopefully this doesn't happen long");
+            mlogt("hopefully this doesn't happen long");
             continue;
         }
 
         dev->busy = true;
         result = sp_blocking_read(dev->port, data, size, timeout);
-        slogi("actually performed read");
+        mlogi("actually performed read");
     }
 
     dev->busy = false;
@@ -201,7 +201,7 @@ int monocoque_serial_open(SerialDevice* serialdevice, const char* portdev)
 {
     int serial_device_num = -1;
     bool notfound = true;
-    slogi("looking to open physical serialdevice %s", portdev);
+    mlogi("looking to open physical serialdevice %s", portdev);
     for(int i = 0; i < 10; i++)
     {
         if(monocoque_serial_devices[i].open == true && monocoque_serial_devices[i].openfail == false)
@@ -211,14 +211,14 @@ int monocoque_serial_open(SerialDevice* serialdevice, const char* portdev)
                 notfound = false;
                 serial_device_num = i;
                 monocoque_serial_devices[i].refs++;
-                slogd("found exisiting handle to serial device %s", portdev);
+                mlogd("found exisiting handle to serial device %s", portdev);
             }
         }
     }
 
     if(notfound == true)
     {
-        slogd("no existing connections found, looking to create new");
+        mlogd("no existing connections found, looking to create new");
         int i = -1;
         bool avail = false;
         while(avail == false)
@@ -232,17 +232,17 @@ int monocoque_serial_open(SerialDevice* serialdevice, const char* portdev)
         }
 
 
-        slogi("opening physical serial device...");
+        mlogi("opening physical serial device...");
         int error = 0;
         char* port_name = strdup(portdev);
         monocoque_serial_devices[i].portname = strdup(port_name);
 
         struct sp_port* sp;
-        slogd("Looking for port %s", port_name);
+        mlogd("Looking for port %s", port_name);
         error = check(sp_get_port_by_name(port_name, &sp));
         if (error != 0)
         {
-            sloge("Error opening serial port");
+            mloge("Error opening serial port");
             free(port_name);
             free(monocoque_serial_devices[i].portname);
             monocoque_serial_devices[i].portname = NULL;
@@ -251,10 +251,10 @@ int monocoque_serial_open(SerialDevice* serialdevice, const char* portdev)
             return -1;
         }
 
-        slogd("Opening port");
+        mlogd("Opening port");
         check(sp_open(sp, SP_MODE_READ | SP_MODE_WRITE));
 
-        slogd("Setting port to %i 8N1, no flow control", serialdevice->baudrate);
+        mlogd("Setting port to %i 8N1, no flow control", serialdevice->baudrate);
         check(sp_set_baudrate(sp, serialdevice->baudrate));
         check(sp_set_bits(sp, 8));
         check(sp_set_parity(sp, SP_PARITY_NONE));
@@ -274,7 +274,7 @@ int monocoque_serial_open(SerialDevice* serialdevice, const char* portdev)
         serial_device_num = i;
 
         free(port_name);
-        slogd("Successfully setup monocoque serial device...");
+        mlogd("Successfully setup monocoque serial device...");
     }
 
     if (serial_device_num >= 0)

@@ -7,7 +7,7 @@
 
 #include "luahelper.h"
 
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 
 long long ledTimeInMilliseconds(void) {
     struct timeval tv;
@@ -161,15 +161,15 @@ uint8_t get_color_rgb_value(int color, int rgb)
 int set_led_range_to_color(lua_State *L)
 {
 
-    slogt("lua called c function set_led_range_to_color");
+    mlogt("lua called c function set_led_range_to_color");
 
     int range_start = lua_tonumber(L, 1);
     int range_end = lua_tonumber(L, 2);
     int color = lua_tonumber(L, 3);
 
-    slogd("lua range start is %i", range_start);
-    slogd("lua range end is %i", range_end);
-    slogd("lua color is %i", color);
+    mlogd("lua range start is %i", range_start);
+    mlogd("lua range end is %i", range_end);
+    mlogd("lua color is %i", color);
 
     range_start = range_start - 1;
 
@@ -179,7 +179,7 @@ int set_led_range_to_color(lua_State *L)
     {
         numlights = lua_tonumber(L, -1);
     }
-    slogd("num leds is %i", numlights);
+    mlogd("num leds is %i", numlights);
 
     if(range_end > numlights)
     {
@@ -188,7 +188,7 @@ int set_led_range_to_color(lua_State *L)
 
     if(range_end == 0)
     {
-        slogt("Invalid range, doing nothing");
+        mlogt("Invalid range, doing nothing");
         return 1;
     }
 
@@ -196,7 +196,7 @@ int set_led_range_to_color(lua_State *L)
     lua_gettable(L, LUA_REGISTRYINDEX);
     char* bytes = lua_touserdata(L, -1);
 
-    slogt("first byte of buff is x%02x", bytes[0]);
+    mlogt("first byte of buff is x%02x", bytes[0]);
 
     uint8_t color0 = get_color_rgb_value(color, 0);
     uint8_t color1 = get_color_rgb_value(color, 1);
@@ -214,7 +214,7 @@ int set_led_range_to_color(lua_State *L)
 int set_led_range_to_rgb_color(lua_State *L)
 {
 
-    slogt("lua called c function set_led_range_to_rgb_color");
+    mlogt("lua called c function set_led_range_to_rgb_color");
 
     int range_start = lua_tonumber(L, 1);
     int range_end = lua_tonumber(L, 2);
@@ -227,11 +227,11 @@ int set_led_range_to_rgb_color(lua_State *L)
     //int color1 = lua_tonumber(L, 4);
     //int color2 = lua_tonumber(L, 5);
 
-    slogd("lua range start is %i", range_start);
-    slogd("lua range end is %i", range_end);
-    slogd("lua color0 is %i", color0);
-    slogd("lua color1 is %i", color1);
-    slogd("lua color2 is %i", color2);
+    mlogd("lua range start is %i", range_start);
+    mlogd("lua range end is %i", range_end);
+    mlogd("lua color0 is %i", color0);
+    mlogd("lua color1 is %i", color1);
+    mlogd("lua color2 is %i", color2);
 
     range_start = range_start - 1;
 
@@ -241,7 +241,7 @@ int set_led_range_to_rgb_color(lua_State *L)
     {
         numlights = lua_tonumber(L, -1);
     }
-    slogd("num leds is %i", numlights);
+    mlogd("num leds is %i", numlights);
 
     if(range_end > numlights)
     {
@@ -257,7 +257,7 @@ int set_led_range_to_rgb_color(lua_State *L)
     lua_gettable(L, LUA_REGISTRYINDEX);
     char* bytes = lua_touserdata(L, -1);
 
-    slogt("first byte of buff is x%02x", bytes[0]);
+    mlogt("first byte of buff is x%02x", bytes[0]);
 
     for( int i = range_start; i < range_end; i++)
     {
@@ -270,13 +270,13 @@ int set_led_range_to_rgb_color(lua_State *L)
 
 int set_led_to_color(lua_State *L)
 {
-    slogt("lua called c function set_led_to_rgb_color");
+    mlogt("lua called c function set_led_to_rgb_color");
 
     int led = lua_tonumber(L, 1);
     int color = lua_tonumber(L, 2);
 
-    slogd("lua led is %i", led);
-    slogd("lua color is %i", color);
+    mlogd("lua led is %i", led);
+    mlogd("lua color is %i", color);
 
     led = led - 1;
 
@@ -286,7 +286,7 @@ int set_led_to_color(lua_State *L)
     {
         numlights = lua_tonumber(L, -1);
     }
-    slogd("num leds is %i", numlights);
+    mlogd("num leds is %i", numlights);
 
     if(led > numlights)
     {
@@ -297,7 +297,7 @@ int set_led_to_color(lua_State *L)
     lua_gettable(L, LUA_REGISTRYINDEX);
     char* bytes = lua_touserdata(L, -1);
 
-    slogt("first byte of buff is x%02x", bytes[0]);
+    mlogt("first byte of buff is x%02x", bytes[0]);
 
     uint8_t color0 = get_color_rgb_value(color, 0);
     uint8_t color1 = get_color_rgb_value(color, 1);
@@ -312,7 +312,7 @@ int set_led_to_color(lua_State *L)
 
 int set_led_to_rgb_color(lua_State *L)
 {
-    slogt("lua called c function set_led_to_rgb_color");
+    mlogt("lua called c function set_led_to_rgb_color");
 
     int led = lua_tonumber(L, 1);
     int color = lua_tonumber(L, 2);
@@ -321,10 +321,10 @@ int set_led_to_rgb_color(lua_State *L)
     uint8_t color1 = (color >> 8) & 0xff;
     uint8_t color2 = (color >> 0) & 0xff;
 
-    slogd("lua led is %i", led);
-    slogd("lua color0 is %i", color0);
-    slogd("lua color1 is %i", color1);
-    slogd("lua color2 is %i", color2);
+    mlogd("lua led is %i", led);
+    mlogd("lua color0 is %i", color0);
+    mlogd("lua color1 is %i", color1);
+    mlogd("lua color2 is %i", color2);
 
     led = led - 1;
 
@@ -334,7 +334,7 @@ int set_led_to_rgb_color(lua_State *L)
     {
         numlights = lua_tonumber(L, -1);
     }
-    slogd("num leds is %i", numlights);
+    mlogd("num leds is %i", numlights);
 
     if(led > numlights)
     {
@@ -345,7 +345,7 @@ int set_led_to_rgb_color(lua_State *L)
     lua_gettable(L, LUA_REGISTRYINDEX);
     char* bytes = lua_touserdata(L, -1);
 
-    slogt("first byte of buff is x%02x", bytes[0]);
+    mlogt("first byte of buff is x%02x", bytes[0]);
 
     bytes[(led * 3) + 0] = color0;
     bytes[(led * 3) + 1] = color1;
@@ -357,7 +357,7 @@ int set_led_to_rgb_color(lua_State *L)
 int led_clear_all(lua_State *L)
 {
 
-    slogt("lua called c function led_clear_all");
+    mlogt("lua called c function led_clear_all");
 
     lua_getglobal(L, "TotalLeds");
     int numlights = 0;
@@ -365,13 +365,13 @@ int led_clear_all(lua_State *L)
     {
         numlights = lua_tonumber(L, -1);
     }
-    slogd("num leds is %i", numlights);
+    mlogd("num leds is %i", numlights);
 
     lua_pushstring(L, "buff");
     lua_gettable(L, LUA_REGISTRYINDEX);
     char* bytes = lua_touserdata(L, -1);
 
-    slogt("first byte of buff is x%02x", bytes[0]);
+    mlogt("first byte of buff is x%02x", bytes[0]);
 
     for( int i = 0; i < numlights; i++)
     {
@@ -385,13 +385,13 @@ int led_clear_all(lua_State *L)
 int led_clear_range(lua_State *L)
 {
 
-    slogt("lua called c function led_clear_range");
+    mlogt("lua called c function led_clear_range");
 
     int range_start = lua_tonumber(L, 1);
     int range_end = lua_tonumber(L, 2);
 
-    slogd("lua range start is %i", range_start);
-    slogd("lua range end is %i", range_end);
+    mlogd("lua range start is %i", range_start);
+    mlogd("lua range end is %i", range_end);
 
     range_start = range_start - 1;
 
@@ -401,7 +401,7 @@ int led_clear_range(lua_State *L)
     {
         numlights = lua_tonumber(L, -1);
     }
-    slogd("num leds is %i", numlights);
+    mlogd("num leds is %i", numlights);
 
     if(range_end > numlights)
     {
@@ -417,7 +417,7 @@ int led_clear_range(lua_State *L)
     lua_gettable(L, LUA_REGISTRYINDEX);
     char* bytes = lua_touserdata(L, -1);
 
-    slogt("first byte of buff is x%02x", bytes[0]);
+    mlogt("first byte of buff is x%02x", bytes[0]);
 
     for( int i = 0; i < numlights; i++)
     {

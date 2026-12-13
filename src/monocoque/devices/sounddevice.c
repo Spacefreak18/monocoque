@@ -13,7 +13,7 @@
 #include "sound/usb_generic_shaker.h"
 #include "../simulatorapi/simapi/simapi/simdata.h"
 #include "../helper/parameters.h"
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 
 int gear_sound_set(SimDevice* this, SimData* simdata)
 {
@@ -28,7 +28,7 @@ int gear_sound_set(SimDevice* this, SimData* simdata)
     }
     sounddevice->sounddata.last_gear = simdata->gear;
 
-    slogt("set gear frequency to %f", sounddevice->sounddata.curr_frequency);
+    mlogt("set gear frequency to %f", sounddevice->sounddata.curr_frequency);
     return 0;
 }
 
@@ -44,13 +44,13 @@ double modulate(SimDevice* this, double raw_effect, HapticEffectModulationType m
             modulated_effect = ((this->hapticeffect.frequencyMax - this->hapticeffect.basefrequency) * raw_effect) + this->hapticeffect.basefrequency;
             sounddevice->sounddata.curr_frequency = modulated_effect;
             sounddevice->sounddata.curr_amplitude = this->hapticeffect.baseamplitude;
-            slogt("set curr frequency to %f from raw effect %f and base frequency %i", sounddevice->sounddata.curr_frequency, raw_effect, this->hapticeffect.basefrequency);
+            mlogt("set curr frequency to %f from raw effect %f and base frequency %i", sounddevice->sounddata.curr_frequency, raw_effect, this->hapticeffect.basefrequency);
             break;
         case HAPTIC_EFFECT_MODULATION_AMPLIFY:
             modulated_effect = ((this->hapticeffect.amplitudeMax - this->hapticeffect.baseamplitude) * raw_effect) + this->hapticeffect.baseamplitude;
             sounddevice->sounddata.curr_amplitude = modulated_effect;
             sounddevice->sounddata.curr_frequency = this->hapticeffect.basefrequency;
-            slogt("set curr amplitude to %i from raw effect %f and base amplitude %i", sounddevice->sounddata.curr_amplitude, raw_effect, this->hapticeffect.baseamplitude);
+            mlogt("set curr amplitude to %i from raw effect %f and base amplitude %i", sounddevice->sounddata.curr_amplitude, raw_effect, this->hapticeffect.baseamplitude);
             break;
         case HAPTIC_EFFECT_MODULATION_NONE:
         default:
@@ -68,7 +68,7 @@ int sounddev_engine_update(SimDevice* this, SimData* simdata)
     SoundDevice* sounddevice = (void *) this->derived;
 
     double effect = ((double)simdata->rpms/60)/((double)simdata->maxrpm/60);
-    slogt("Set base effect of %f from rpms of %i", effect, simdata->rpms);
+    mlogt("Set base effect of %f from rpms of %i", effect, simdata->rpms);
     modulate(this, effect, this->hapticeffect.modulationType);
     return 0;
 }
@@ -78,7 +78,7 @@ int sounddev_tyreslip_update(SimDevice* this, SimData* simdata)
     SoundDevice* sounddevice = (void *) this->derived;
 
     double effect = slipeffect(simdata, &this->hapticeffect);
-    slogt("Updating sound device frequency from original %i tyre slip effect %f", this->hapticeffect.effecttype, effect);
+    mlogt("Updating sound device frequency from original %i tyre slip effect %f", this->hapticeffect.effecttype, effect);
 
     if (effect > 0)
     {
@@ -99,7 +99,7 @@ int sounddev_tyrelock_update(SimDevice* this, SimData* simdata)
     SoundDevice* sounddevice = (void *) this->derived;
 
     double play = slipeffect(simdata, &this->hapticeffect);
-    slogt("Updating sound device frequency from original tyre lock effect %f", play);
+    mlogt("Updating sound device frequency from original tyre lock effect %f", play);
 
     if (play > 0)
     {
@@ -118,7 +118,7 @@ int sounddev_absbrakes_update(SimDevice* this, SimData* simdata)
 {
     SoundDevice* sounddevice = (void *) this->derived;
     double play = slipeffect(simdata, &this->hapticeffect);
-    slogt("Updating sound device frequency from original abs effect %f", play);
+    mlogt("Updating sound device frequency from original abs effect %f", play);
 
     if (play > 0)
     {
@@ -139,7 +139,7 @@ int sounddev_suspension_update(SimDevice* this, SimData* simdata)
 
     double effect = slipeffect(simdata, &this->hapticeffect);
     effect = effect * 10;
-    slogt("Updating sound device output from original suspension travel effect %f", effect);
+    mlogt("Updating sound device output from original suspension travel effect %f", effect);
 
     if (effect > 0)
     {
@@ -173,13 +173,13 @@ int sounddev_free(SimDevice* this)
 
 int sounddev_init(SoundDevice* sounddevice, const char* devname, SoundDeviceSettings sds)
 {
-    slogi("initializing standalone sound device...");
+    mlogi("initializing standalone sound device...");
 
 
-    slogi("volume is: %i", sds.volume);
-    slogi("pan is: %i", sds.pan);
-    slogi("channels is: %i", sds.channels);
-    slogi("noise is: %i", sds.noise);
+    mlogi("volume is: %i", sds.volume);
+    mlogi("pan is: %i", sds.pan);
+    mlogi("channels is: %i", sds.channels);
+    mlogi("noise is: %i", sds.noise);
 
 
     sounddevice->sounddata.noise = (double)sds.noise;
@@ -253,7 +253,7 @@ SoundDevice* new_sound_device(DeviceSettings* ds, MonocoqueSettings* ms, SimInfo
         case (EFFECT_SUSPENSION):
             if(siminfo->SimSupportsHapticEffects == false)
             {
-                slogw("Skipping sound effect setup because sim does not support haptic effects");
+                mlogw("Skipping sound effect setup because sim does not support haptic effects");
                 error = MONOCOQUE_ERROR_UNSUPPORTED_SIM_FEATURE;
             }
         defaut:
@@ -264,40 +264,40 @@ SoundDevice* new_sound_device(DeviceSettings* ds, MonocoqueSettings* ms, SimInfo
     if(error == 0)
     {
         initializeHapticEffect(&this->m.hapticeffect, &ds->hapticsettings, ms);
-        slogt("Attempting to configure sound device with subtype: %i", ds->hapticsettings.effect_type);
+        mlogt("Attempting to configure sound device with subtype: %i", ds->hapticsettings.effect_type);
         switch (ds->hapticsettings.effect_type)
         {
             case (EFFECT_ENGINERPM):
                 this->m.vtable = &engine_sound_simdevice_vtable;
-                slogi("Initializing sound device for engine vibrations.");
+                mlogi("Initializing sound device for engine vibrations.");
                 break;
             case (EFFECT_GEARSHIFT):
                 this->m.vtable = &gear_sound_simdevice_vtable;
-                slogi("Initializing sound device for gear shift vibrations.");
+                mlogi("Initializing sound device for gear shift vibrations.");
                 break;
             case (EFFECT_TYRESLIP):
                 this->m.vtable = &tyreslip_sound_simdevice_vtable;
-                slogi("Initializing sound device for tyre slip vibrations.");
+                mlogi("Initializing sound device for tyre slip vibrations.");
                 break;
             case (EFFECT_TYRELOCK):
                 this->m.vtable = &tyrelock_sound_simdevice_vtable;
-                slogi("Initializing sound device for tyre lock vibrations.");
+                mlogi("Initializing sound device for tyre lock vibrations.");
                 break;
             case (EFFECT_ABSBRAKES):
                 this->m.vtable = &absbrakes_sound_simdevice_vtable;
-                slogi("Initializing sound device for abs vibrations.");
+                mlogi("Initializing sound device for abs vibrations.");
                 break;
 
             case (EFFECT_SUSPENSION):
                 this->m.vtable = &suspension_sound_simdevice_vtable;
-                slogi("Initializing sound device for suspension vibrations.");
+                mlogi("Initializing sound device for suspension vibrations.");
                 break;
         }
     }
 
     if(error == 0)
     {
-        slogt("Attempting to use sound device %s", ds->dev);
+        mlogt("Attempting to use sound device %s", ds->dev);
         error = sounddev_init(this, ds->dev, ds->sounddevsettings);
     }
 

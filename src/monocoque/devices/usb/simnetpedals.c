@@ -6,7 +6,7 @@
 #include "simnetpedals.h"
 
 #include "../../helper/confighelper.h"
-#include "../../slog/slog.h"
+#include "../../muta/include/muta.h"
 
 #define SIMNETPEDALS_BUFSIZE 64
 
@@ -48,12 +48,12 @@ int simnetpedals_update(USBDevice* usbdevice, int effecttype, int play, int moto
     
     if (usbdevice->handle)
     {
-        slogt("writing bytes x%02xx%02xx%02xx%02xx%02xx%02xx%02xx%02xx%02x", bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7], bytes[8]);
+        mlogt("writing bytes x%02xx%02xx%02xx%02xx%02xx%02xx%02xx%02xx%02x", bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7], bytes[8]);
         res = hid_write(usbdevice->handle, bytes, SIMNETPEDALS_BUFSIZE);
     }
     else
     {
-        slogd("no handle");
+        mlogd("no handle");
     }
 
     return res;
@@ -71,7 +71,7 @@ int simnetpedals_free(USBDevice* usbdevice)
 
 int simnetpedals_init(USBDevice* usbdevice)
 {
-    slogi("initializing simnet pedals...");
+    mlogi("initializing simnet pedals...");
 
     int res = 0;
 
@@ -81,10 +81,10 @@ int simnetpedals_init(USBDevice* usbdevice)
 
     if (!usbdevice->handle)
     {
-        sloge("Could not find attached Simnet Pedals");
+        mloge("Could not find attached Simnet Pedals");
         res = hid_exit();
         return 1;
     }
-    slogd("Found Simnet Pedals handle %i...", usbdevice->handle);
+    mlogd("Found Simnet Pedals handle %i...", usbdevice->handle);
     return res;
 }

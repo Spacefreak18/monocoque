@@ -10,7 +10,7 @@
 #include "../helper/confighelper.h"
 #include "../gameloop/gameloop.h"
 #include "../gameloop/loopdata.h"
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 
 /*---------------------------------------------------------------------------*/
 

@@ -10,7 +10,7 @@
 #include "../../helper/confighelper.h"
 #include "../../simulatorapi/simapi/simapi/simdata.h"
 #include "../../simulatorapi/simapi/simapi/simmapper.h"
-#include "../../slog/slog.h"
+#include "../../muta/include/muta.h"
 
 #define kmhtoms      0.277778
 #define minspeedinms 0.5
@@ -26,10 +26,10 @@ bool hasTyreDiameter(SimData* simdata)
 {
     if (simdata->tyrediameter[0] <= 0 || simdata->tyrediameter[1] <= 0 || simdata->tyrediameter[2] <= 0 || simdata->tyrediameter[3] <= 0)
     {
-        slogt("failed to find tyre diameter data");
+        mlogt("failed to find tyre diameter data");
         return false;
     }
-    slogt("tyre diameter data found");
+    mlogt("tyre diameter data found");
     return true;
 }
 
@@ -41,7 +41,7 @@ int loadtyreconfig(SimData* simdata, char* configfile, bool setDiameters)
 
     if (!config_read_file(&cfg, configfile))
     {
-        slogw("Could not open diameters save file.");
+        mlogw("Could not open diameters save file.");
         config_destroy(&cfg);
         return 1;
     }
@@ -50,11 +50,11 @@ int loadtyreconfig(SimData* simdata, char* configfile, bool setDiameters)
 
     if(config_cars == NULL)
     {
-        slogd("diameters config file corrupted");
+        mlogd("diameters config file corrupted");
         config_destroy(&cfg);
         return 1;
     }
-    slogt("parsing diameters config file");
+    mlogt("parsing diameters config file");
 
     const int cars = config_setting_length(config_cars);
 
@@ -94,10 +94,10 @@ int loadtyreconfig(SimData* simdata, char* configfile, bool setDiameters)
             {
                 if(simdata->car[0] != '\0' && car[0] != '\0')
                 {
-                    slogt("%s %s %i %i", simdata->car, car, simdata->simexe, sim);
+                    mlogt("%s %s %i %i", simdata->car, car, simdata->simexe, sim);
                     if (strcicmp(car, simdata->car) == 0 && sim == simdata->simexe)
                     {
-                        slogi("found saved car %s with tyre diameters %f %f %f %f", car, tyre0, tyre1, tyre2, tyre3);
+                        mlogi("found saved car %s with tyre diameters %f %f %f %f", car, tyre0, tyre1, tyre2, tyre3);
                         foundCar = true;
                         if(setDiameters == true)
                         {
@@ -114,7 +114,7 @@ int loadtyreconfig(SimData* simdata, char* configfile, bool setDiameters)
         }
         else
         {
-            slogw("Possible corruption in config file on entry %i attempting to continue", i+1);
+            mlogw("Possible corruption in config file on entry %i attempting to continue", i+1);
         }
         i++;
     }
@@ -141,7 +141,7 @@ int savetyreconfig(SimData* simdata, char* configfile)
     config_init(&cfg);
     if (!config_read_file(&cfg, configfile))
     {
-        slogw("Could not open diameters save file, creating new.");
+        mlogw("Could not open diameters save file, creating new.");
         root = config_root_setting(&cfg);
         array = config_setting_add(root, "cars", CONFIG_TYPE_LIST);
     }
@@ -169,11 +169,11 @@ int savetyreconfig(SimData* simdata, char* configfile)
     /* Write out the new configuration. */
     if(! config_write_file(&cfg, configfile))
     {
-      slogi("Error while writing file.");
+      mlogi("Error while writing file.");
       config_destroy(&cfg);
     }
 
-    slogi("New configuration successfully written to: %s for sim %i, car %s\n", configfile, simdata->simexe, simdata->car);
+    mlogi("New configuration successfully written to: %s for sim %i, car %s\n", configfile, simdata->simexe, simdata->car);
 
     config_destroy(&cfg);
 
@@ -191,7 +191,7 @@ void getTyreDiameter(SimData* simdata)
             {
                 simdata->tyrediameter[i] = Speedms / simdata->tyreRPS[i] * 2;
             }
-            slogi("Successfully set tyre diameters for wheel slip effects.");
+            mlogi("Successfully set tyre diameters for wheel slip effects.");
         }
 
     }
@@ -204,33 +204,33 @@ int initializeHapticEffect(HapticEffect* h, HapticEffectSettings* hs, MonocoqueS
     {
         case (EFFECT_ENGINERPM):
             h->effecttype = EFFECT_ENGINERPM;
-            slogi("Initializing haptic effect for engine vibrations.");
+            mlogi("Initializing haptic effect for engine vibrations.");
             break;
         case (EFFECT_GEARSHIFT):
             h->effecttype = EFFECT_GEARSHIFT;
-            slogi("Initializing haptic effect for gear shift vibrations.");
+            mlogi("Initializing haptic effect for gear shift vibrations.");
             break;
         case (EFFECT_TYRESLIP):
             h->effecttype = EFFECT_TYRESLIP;
-            slogi("Initializing haptic effect for tyre slip vibrations.");
+            mlogi("Initializing haptic effect for tyre slip vibrations.");
             break;
         case (EFFECT_TYRELOCK):
             h->effecttype = EFFECT_TYRELOCK;
-            slogi("Initializing haptic effect for tyre lock vibrations.");
+            mlogi("Initializing haptic effect for tyre lock vibrations.");
             break;
         case (EFFECT_ABSBRAKES):
             h->effecttype = EFFECT_ABSBRAKES;
-            slogi("Initializing haptic effect for abs vibrations.");
+            mlogi("Initializing haptic effect for abs vibrations.");
             break;
     
         case (EFFECT_SUSPENSION):
             h->effecttype = EFFECT_SUSPENSION;
-            slogi("Initializing haptic effect for suspension vibrations.");
+            mlogi("Initializing haptic effect for suspension vibrations.");
             break;
     }
 
     h->tyre = hs->tyre;
-    slogi("Haptic effect: %i %i, tyre %i %i", h->effecttype, hs->effect_type, h->tyre, hs->tyre);
+    mlogi("Haptic effect: %i %i, tyre %i %i", h->effecttype, hs->effect_type, h->tyre, hs->tyre);
 
     h->threshold = hs->threshold;
     h->modulationType = hs->modulation;
@@ -241,10 +241,10 @@ int initializeHapticEffect(HapticEffect* h, HapticEffectSettings* hs, MonocoqueS
     h->motorposition = hs->motorposition;
     h->duration = hs->duration;
 
-    slogt("haptic duration: %f", h->duration);
-    slogt("haptic base frequency: %i", h->basefrequency);
-    slogt("haptic base amplitude: %i", h->baseamplitude);
-    slogt("haptic motorposition: %i", h->motorposition);
+    mlogt("haptic duration: %f", h->duration);
+    mlogt("haptic base frequency: %i", h->basefrequency);
+    mlogt("haptic base amplitude: %i", h->baseamplitude);
+    mlogt("haptic motorposition: %i", h->motorposition);
 
     return 0;
 }
@@ -274,7 +274,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
 
     if(sim_slip_ratio == 0)
     {
-        //slogt("wheel vibration calculation with wheel config set to %i configchecked %i configfile %s car %s sim %i", useconfig, *configcheck, configfile, simdata->car, simdata->simexe);
+        //mlogt("wheel vibration calculation with wheel config set to %i configchecked %i configfile %s car %s sim %i", useconfig, *configcheck, configfile, simdata->car, simdata->simexe);
 
         switch (effecttype)
         {
@@ -286,7 +286,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(hasTyreDiameter(simdata)==true)
                 {
                     double Speedms = kmhtoms * simdata->velocity;
-                    slogt("attempting wheel slip calculation");
+                    mlogt("attempting wheel slip calculation");
                     if (Speedms > minspeedinms)
                     {
                         for(int i = 0; i < 4; i++)
@@ -301,14 +301,14 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                             wheelslip[i] = 0;
                         }
                     }
-                    slogt("wheelslip values are %f %f %f %f", wheelslip[0], wheelslip[1], wheelslip[2], wheelslip[3]);
-                    slogt("velocities (x,y,z) are %f %f %f", simdata->Xvelocity, simdata->Yvelocity, simdata->Zvelocity);
+                    mlogt("wheelslip values are %f %f %f %f", wheelslip[0], wheelslip[1], wheelslip[2], wheelslip[3]);
+                    mlogt("velocities (x,y,z) are %f %f %f", simdata->Xvelocity, simdata->Yvelocity, simdata->Zvelocity);
                 }
                 break;
             case EFFECT_SUSPENSION:
                 break;
             default:
-                slogw("Unknown effect type %i", effecttype);
+                mlogw("Unknown effect type %i", effecttype);
         }
     }
     else
@@ -317,7 +317,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
         {
             wheelslip[i] = simdata->tyreslipratio[i];
         }
-        slogt("wheelslip values from sim are %f %f %f %f", wheelslip[0], wheelslip[1], wheelslip[2], wheelslip[3]);
+        mlogt("wheelslip values from sim are %f %f %f %f", wheelslip[0], wheelslip[1], wheelslip[2], wheelslip[3]);
     }
 
     if(simdata->Yvelocity <= minYvelocity)
@@ -339,7 +339,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(wheelslip[0] < -threshold)
                 {
                     play += fabs(wheelslip[0]) - fabs(threshold);
-                    slogt("slip is %f", play);
+                    mlogt("slip is %f", play);
                 }
             }
             if (tyre == FRONTRIGHT || tyre == FRONTS || tyre == ALLFOUR)
@@ -347,7 +347,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(wheelslip[1] < -threshold)
                 {
                     play += fabs(wheelslip[1]) - fabs(threshold);
-                    slogt("slip is %f", play);
+                    mlogt("slip is %f", play);
                 }
             }
             if (tyre == REARLEFT || tyre == REARS || tyre == ALLFOUR)
@@ -355,7 +355,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(wheelslip[2] < -threshold)
                 {
                     play += fabs(wheelslip[2]) - fabs(threshold);
-                    slogt("slip is %f", play);
+                    mlogt("slip is %f", play);
                 }
             }
             if (tyre == REARRIGHT || tyre == REARS || tyre == ALLFOUR)
@@ -363,7 +363,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(wheelslip[3] < -threshold)
                 {
                     play += fabs(wheelslip[3]) - fabs(threshold);
-                    slogt("slip is %f", play);
+                    mlogt("slip is %f", play);
                 }
             }
             break;
@@ -374,7 +374,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(wheelslip[0] > threshold)
                 {
                     play += wheelslip[0] - threshold;
-                    slogt("lock is %f", play);
+                    mlogt("lock is %f", play);
                 }
             }
             if (tyre == FRONTRIGHT || tyre == FRONTS || tyre == ALLFOUR)
@@ -382,7 +382,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(wheelslip[1] > threshold)
                 {
                     play += wheelslip[1] - threshold;
-                    slogt("lock is %f", play);
+                    mlogt("lock is %f", play);
                 }
             }
             if (tyre == REARLEFT || tyre == REARS || tyre == ALLFOUR)
@@ -390,7 +390,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(wheelslip[2] > threshold)
                 {
                     play += wheelslip[2] - threshold;
-                    slogt("lock is %f", play);
+                    mlogt("lock is %f", play);
                 }
             }
             if (tyre == REARRIGHT || tyre == REARS || tyre == ALLFOUR)
@@ -398,7 +398,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(wheelslip[3] > threshold)
                 {
                     play += wheelslip[3] - threshold;
-                    slogt("lock is %f", play);
+                    mlogt("lock is %f", play);
                 }
             }
 
@@ -410,7 +410,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(wheelslip[0] > threshold)
                 {
                     play += wheelslip[0] - threshold;
-                    slogt("abs is %f", play);
+                    mlogt("abs is %f", play);
                 }
             }
             if (tyre == FRONTRIGHT || tyre == FRONTS || tyre == ALLFOUR)
@@ -418,7 +418,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(wheelslip[1] > threshold)
                 {
                     play += wheelslip[1] - threshold;
-                    slogt("abs is %f", play);
+                    mlogt("abs is %f", play);
                 }
             }
             if (tyre == REARLEFT || tyre == REARS || tyre == ALLFOUR)
@@ -426,7 +426,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(wheelslip[2] > threshold)
                 {
                     play += wheelslip[2] - threshold;
-                    slogt("abs is %f", play);
+                    mlogt("abs is %f", play);
                 }
             }
             if (tyre == REARRIGHT || tyre == REARS || tyre == ALLFOUR)
@@ -434,7 +434,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(wheelslip[3] > threshold)
                 {
                     play += wheelslip[3] - threshold;
-                    slogt("abs is %f", play);
+                    mlogt("abs is %f", play);
                 }
             }
             if(simdata->abs <= 0)
@@ -450,7 +450,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(simdata->suspension[0] > threshold)
                 {
                     play += simdata->suspension[0] - threshold;
-                    slogt("suspension is %f", play);
+                    mlogt("suspension is %f", play);
                 }
             }
             if (tyre == FRONTRIGHT || tyre == FRONTS || tyre == ALLFOUR)
@@ -458,7 +458,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(simdata->suspension[1] > threshold)
                 {
                     play += simdata->suspension[1] - threshold;
-                    slogt("suspension is %f", play);
+                    mlogt("suspension is %f", play);
                 }
             }
             if (tyre == REARLEFT || tyre == REARS || tyre == ALLFOUR)
@@ -466,7 +466,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(simdata->suspension[2] > threshold)
                 {
                     play += simdata->suspension[2] - threshold;
-                    slogt("suspension is %f", play);
+                    mlogt("suspension is %f", play);
                 }
             }
             if (tyre == REARRIGHT || tyre == REARS || tyre == ALLFOUR)
@@ -474,7 +474,7 @@ double slipeffect(SimData* simdata, HapticEffect* h)
                 if(simdata->suspension[3] > threshold)
                 {
                     play += simdata->suspension[3] - threshold;
-                    slogt("suspension is %f", play);
+                    mlogt("suspension is %f", play);
                 }
             }
             break;

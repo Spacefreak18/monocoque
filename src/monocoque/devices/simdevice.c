@@ -5,7 +5,7 @@
 #include "../helper/parameters.h"
 #include "../helper/confighelper.h"
 #include "../simulatorapi/simapi/simapi/simdata.h"
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 
 
 int update(SimDevice* this, SimData* simdata)
@@ -26,7 +26,7 @@ int devupdate(SimDevice* this, SimData* simdata)
 
 int devinit(SimDevice* simdevices, SimInfo* siminfo, int numdevices, DeviceSettings* ds, MonocoqueSettings* ms)
 {
-    slogi("initializing simdevices for simapi %i...", siminfo->simulatorapi);
+    mlogi("initializing simdevices for simapi %i...", siminfo->simulatorapi);
     int devices = 0;
 
     for (int j = 0; j < numdevices; j++)
@@ -45,14 +45,14 @@ int devinit(SimDevice* simdevices, SimInfo* siminfo, int numdevices, DeviceSetti
             }
             else
             {
-                slogw("Could not initialize USB Device");
+                mlogw("Could not initialize USB Device");
             }
         }
 
         if (ds[j].dev_type == SIMDEV_SOUND) {
             if(ms->disable_audio == true)
             {
-                slogi("skipping configured sound device due to disable_audio being specified...");
+                mlogi("skipping configured sound device due to disable_audio being specified...");
             }
             else
             {
@@ -68,7 +68,7 @@ int devinit(SimDevice* simdevices, SimInfo* siminfo, int numdevices, DeviceSetti
                 }
                 else
                 {
-                    slogw("Could not initialize Sound Device");
+                    mlogw("Could not initialize Sound Device");
                 }
             }
         }
@@ -87,7 +87,7 @@ int devinit(SimDevice* simdevices, SimInfo* siminfo, int numdevices, DeviceSetti
             }
             else
             {
-                slogw("Could not initialize Serial Device");
+                mlogw("Could not initialize Serial Device");
             }
         }
     }

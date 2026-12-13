@@ -7,7 +7,7 @@
 #include "simdevice.h"
 #include "../helper/parameters.h"
 #include "../simulatorapi/simapi/simapi/simdata.h"
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 
 int usbdev_update(SimDevice* this, SimData* simdata)
 {
@@ -31,7 +31,7 @@ int usbdev_free(SimDevice* this)
 {
     USBDevice* usbdevice = (void *) this->derived;
 
-    slogt("Usb device free");
+    mlogt("Usb device free");
     switch ( usbdevice->type )
     {
         case USBDEV_UNKNOWN :
@@ -50,7 +50,7 @@ int usbdev_free(SimDevice* this)
 
 int usbdev_init(USBDevice* usbdevice, DeviceSettings* ds, SimInfo* siminfo)
 {
-    slogi("initializing usb device...");
+    mlogi("initializing usb device...");
     int error = 0;
 
     //usbdevice->type = USBDEV_TACHOMETER;
@@ -97,7 +97,7 @@ USBDevice* new_usb_device(DeviceSettings* ds, MonocoqueSettings* ms, SimInfo* si
         {
             // if the user added haptic effects to the config and the sim does not support it, but still wishes to use features
             // just remove the haptic effect from the config?
-            slogi("This sim does not support haptic effects");
+            mlogi("This sim does not support haptic effects");
             error = MONOCOQUE_ERROR_UNSUPPORTED_SIM_FEATURE;
         }
         else
@@ -113,7 +113,7 @@ USBDevice* new_usb_device(DeviceSettings* ds, MonocoqueSettings* ms, SimInfo* si
 
     if (error != 0)
     {
-        slogw("Did not initialize usb device due to error code %i", error);
+        mlogw("Did not initialize usb device due to error code %i", error);
         free(this);
         return NULL;
     }

@@ -19,7 +19,7 @@
 #include "../simulatorapi/simapi/simapi/simdata.h"
 #include "../simulatorapi/simapi/simapi/simmapper.h"
 #include "../simulatorapi/simapi/simapi/simmap.h"
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 
 #define DEFAULT_UPDATE_RATE      240.0
 #define SIM_CHECK_RATE           1.0
@@ -213,17 +213,17 @@ int showstats(SimData* simdata)
 
 void simapilib_loginfo(char* message, ...)
 {
-    slogi(message);
+    mlogi(message);
 }
 
 void simapilib_logdebug(char* message, ...)
 {
-    slogd(message);
+    mlogd(message);
 }
 
 void simapilib_logtrace(char* message, ...)
 {
-    slog_display(SLOG_TRACE, 1, message);
+    mlogt(message);
 }
 
 void on_timer_close_complete(uv_handle_t* handle)
@@ -250,7 +250,7 @@ void tyrediametercheckcallback(uv_timer_t* handle)
 
     if(simdata->car != NULL || simdata->car[0] != 0)
     {
-        slogi("car is %s", simdata->car);
+        mlogi("car is %s", simdata->car);
         // check for saved tyre diameter in config file
         // if not saved version exists get tyre diameter and save it
         // use config check variable to track if the config check has been performed
@@ -258,12 +258,12 @@ void tyrediametercheckcallback(uv_timer_t* handle)
         int error = 0;
         if(hasTyreDiameter(simdata)==false && f->tyre_data_checked == false)
         {
-            slogi("attempting load of tyre diameter config");
+            mlogi("attempting load of tyre diameter config");
             error = loadtyreconfig(simdata, f->ms->tyre_diameter_config, true);
             f->tyre_data_checked = true;
             if(hasTyreDiameter(simdata)==false)
             {
-                slogt("could not find tyre diameter in config file, attempting to calculate new");
+                mlogt("could not find tyre diameter in config file, attempting to calculate new");
             }
         }
     }
@@ -272,7 +272,7 @@ void tyrediametercheckcallback(uv_timer_t* handle)
         int a = loadtyreconfig(simdata, f->ms->tyre_diameter_config, false);
         if(a < 0)
         {
-            slogi("saving new tyre diameter config for car %s", simdata->car);
+            mlogi("saving new tyre diameter config for car %s", simdata->car);
             savetyreconfig(simdata, f->ms->tyre_diameter_config);
         }
         uv_timer_stop(handle);
@@ -290,13 +290,13 @@ void looprun(MonocoqueSettings* ms, loop_data* f, SimData* simdata)
         if(forced_config >= 0)
         {
             confignum = ms->force_config;
-            slogi("Configuration force configuration %i", ms->force_config);
+            mlogi("Configuration force configuration %i", ms->force_config);
         }
         else 
         {
-            slogi("Attempting to resolve best config for sim %i car %s and simapi %i", f->siminfo.simulatorexe, simdata->car, f->siminfo.simulatorapi);
+            mlogi("Attempting to resolve best config for sim %i car %s and simapi %i", f->siminfo.simulatorexe, simdata->car, f->siminfo.simulatorapi);
             confignum = getconfigtouse(ms->config_str, simdata->car, f->siminfo.simulatorexe, f->siminfo.simulatorapi);
-            slogd("Selected config num %i", confignum);
+            mlogd("Selected config num %i", confignum);
         }
 
         int configureddevices = 0;
@@ -304,23 +304,23 @@ void looprun(MonocoqueSettings* ms, loop_data* f, SimData* simdata)
         if (device_settings_load(ms->config_str, confignum, ms,
                                  &ds, &configureddevices) != 0)
         {
-            sloge("Could not load device settings");
+            mloge("Could not load device settings");
             doui = false;
             return;
         }
-        slogd("loading confignum %i, with %i devices.", confignum, configureddevices);
+        mlogd("loading confignum %i, with %i devices.", confignum, configureddevices);
         f->numdevices = configureddevices;
         f->simdevices = calloc(configureddevices ? (size_t)configureddevices : 1, sizeof(*f->simdevices));
         if (f->simdevices == NULL)
         {
             device_settings_free_all(ds, configureddevices);
             f->numdevices = 0;
-            sloge("Could not allocate runtime devices");
+            mloge("Could not allocate runtime devices");
             doui = false;
             return;
         }
         int initdevices = devinit(f->simdevices, &f->siminfo, configureddevices, ds, ms);
-        slogi("initialized %i devices", initdevices);
+        mlogi("initialized %i devices", initdevices);
         device_settings_free_all(ds, configureddevices);
 
         int numdevices = f->numdevices;
@@ -341,7 +341,7 @@ void looprun(MonocoqueSettings* ms, loop_data* f, SimData* simdata)
                 uv_handle_set_data((uv_handle_t*) dt, (void*) dld);
                 int interval = 1000/devices[x].fps;
                 uv_timer_start(dt, devicetimercallback, 0, interval);
-                slogi("starting device type %i at id at %i fps: %i (%i ms ticks)", devices[x].type, x, devices[x].fps, interval);
+                mlogi("starting device type %i at id at %i fps: %i (%i ms ticks)", devices[x].type, x, devices[x].fps, interval);
 
                 SimInfo siminfo = f->siminfo;
                 if(f->started_tyre_calc_thread == false)
@@ -355,7 +355,7 @@ void looprun(MonocoqueSettings* ms, loop_data* f, SimData* simdata)
                         }
                         if(siminfo.SimCalculatesTyreDiameter == false && siminfo.SimSupportsHapticEffects == true && siminfo.SimCalculatesSlipRatio == false)
                         {
-                            slogi("Starting thread to calculate tyre diameters and save to config file");
+                            mlogi("Starting thread to calculate tyre diameters and save to config file");
                             f->started_tyre_calc_thread = true;
 
                             f->tyrebaton = (device_loop_data*) malloc(sizeof(device_loop_data));
@@ -445,7 +445,7 @@ static void close_device_timers(loop_data *f)
 void releaseloop(loop_data* f, SimData* simdata, SimMap* simmap)
 {
         fprintf(stdout, "\n");
-        slogi("release loop");
+        mlogi("release loop");
         if(f->releasing == false)
         {
             f->releasing = true;
@@ -460,7 +460,7 @@ void releaseloop(loop_data* f, SimData* simdata, SimMap* simmap)
             //{
             //    uv_close((uv_handle_t*)&recv_socket, NULL);
             //}
-            slogi("releasing devices, please wait");
+            mlogi("releasing devices, please wait");
 
             //attempt tyre diameter saving
             uv_timer_stop(&tyrediametertimer);
@@ -479,7 +479,7 @@ void releaseloop(loop_data* f, SimData* simdata, SimMap* simmap)
             simdata->velocity = 0;
 
             close_device_timers(f);
-            slogt("stopped device timers");
+            mlogt("stopped device timers");
             for (int x = 0; x < numdevices; x++)
             {
                 if (devices[x].initialized == true)
@@ -498,15 +498,15 @@ void releaseloop(loop_data* f, SimData* simdata, SimMap* simmap)
             free(devices);
 
             int r = simapi_sim_clear(simdata, simmap, false);
-            slogd("simfree returned %i", r);
+            mlogd("simfree returned %i", r);
             f->numdevices = 0;
-            slogi("stopped mapping data, press q again to quit");
+            mlogi("stopped mapping data, press q again to quit");
             //stopui(ms->ui_type, f);
             // free loop data
 
             if(appstate > 0)
             {
-                slogi("restarting checking for data...");
+                mlogi("restarting checking for data...");
                 uv_timer_start(&datachecktimer, datacheckcallback, 0, 1000);
             }
             f->releasing = false;
@@ -541,12 +541,12 @@ void on_alloc(uv_handle_t* client, size_t suggested_size, uv_buf_t* buf) {
     buf->base = malloc(suggested_size);
     buf->len = suggested_size;
     bzero(buf->base, suggested_size);
-    slogt("udp malloc:%lu %p\n",buf->len,buf->base);
+    mlogt("udp malloc:%lu %p\n",buf->len,buf->base);
 }
 
 static void on_udp_recv(uv_udp_t* handle, ssize_t nread, const uv_buf_t* rcvbuf, const struct sockaddr* addr, unsigned flags) {
     if (nread > 0) {
-        slogt("udp data received");
+        mlogt("udp data received");
     }
     if (nread <= 0) {
         free(rcvbuf->base);
@@ -573,7 +573,7 @@ static void on_udp_recv(uv_udp_t* handle, ssize_t nread, const uv_buf_t* rcvbuf,
         releaseloop(f, simdata, simmap);
     }
 
-    slogt("udp free  :%lu %p\n",rcvbuf->len,rcvbuf->base);
+    mlogt("udp free  :%lu %p\n",rcvbuf->len,rcvbuf->base);
     free(rcvbuf->base);
 }
 
@@ -584,7 +584,7 @@ int startudp(int port)
     uv_ip4_addr("0.0.0.0", port, &recv_addr);
     int err = uv_udp_bind(&recv_socket, (const struct sockaddr *) &recv_addr, UV_UDP_REUSEADDR);
 
-    slogt("initial udp error is %i", err);
+    mlogt("initial udp error is %i", err);
     return err;
 }
 
@@ -629,15 +629,15 @@ void datacheckcallback(uv_timer_t* handle)
 
             if(f->use_udp == true || f->siminfo.SimUsesUDP == true)
             {
-                slogt("starting udp receive loop");
+                mlogt("starting udp receive loop");
                 udpstart(f->ms, f, simdata, simmap);
                 uv_udp_recv_start(&recv_socket, on_alloc, on_udp_recv);
-                slogt("udp receive loop started");
+                mlogt("udp receive loop started");
             }
             else
             {
                 int interval = 1000 / f->ms->fps;
-                slogd("starting telemetry mapping at %i fps (%i ms ticks)", f->ms->fps, interval);
+                mlogd("starting telemetry mapping at %i fps (%i ms ticks)", f->ms->fps, interval);
                 uv_timer_start(&datamaptimer, shmdatamapcallback, 2000, interval);
             }
         }
@@ -654,7 +654,7 @@ void datacheckcallback(uv_timer_t* handle)
 
     if (appstate == 0)
     {
-        slogi("stopped checking for data");
+        mlogi("stopped checking for data");
         uv_timer_stop(handle);
     }
 }
@@ -672,13 +672,13 @@ void cb(uv_poll_t* handle, int status, int events)
             appstate--;
             fprintf(stdout, "\nUser requested stop appstate is now %i\n", appstate);
             fflush(stdout);
-            slogi("User requested stop appstate is now %i", appstate);
+            mlogi("User requested stop appstate is now %i", appstate);
         }
     }
 
     if (appstate == 0)
     {
-        slogi("Monocoque is exiting...");
+        mlogi("Monocoque is exiting...");
         uv_udp_recv_stop(&recv_socket);
         uv_timer_stop(&datamaptimer);
         uv_timer_stop(&showstatstimer);
@@ -770,7 +770,7 @@ static int mainloop_run(MonocoqueSettings *ms, uv_loop_t *run_loop, bool cli)
         fprintf(stdout, "Searching for sim data... Press q to quit...\n");
     }
 
-    slogd("setting initial app state");
+    mlogd("setting initial app state");
     appstate = 1;
     err = uv_timer_start(&datachecktimer, datacheckcallback, 1000, 1000);
     if (err != 0)
@@ -830,7 +830,7 @@ void* monocoque_testloop_start(void* arg)
     }
     else
     {
-        slogw("Device test skipped: device initialization failed");
+        mlogw("Device test skipped: device initialization failed");
     }
 
     uv_run(loop, UV_RUN_DEFAULT);
@@ -851,7 +851,7 @@ int monocoque_testloop_stop()
     uv_loop_close(loop);
     uv_library_shutdown();
 
-    slogi("All threads stopped...");
+    mlogi("All threads stopped...");
 
     if (test_simdevice != NULL && test_simdevice->initialized && test_simdevice->free != NULL)
     {
@@ -894,7 +894,7 @@ int monocoque_mainloop_stop(MonocoqueSettings *ms)
     simdata = NULL;
     simmap = NULL;
     appstate = 0;
-    slogi("All threads stopped...");
+    mlogi("All threads stopped...");
     return 0;
 }
 
@@ -1049,7 +1049,7 @@ int monocoque_mainloop(MonocoqueSettings *ms)
     baton = NULL;
     simdata = NULL;
     simmap = NULL;
-    slogi("All threads stopped...");
+    mlogi("All threads stopped...");
     return result;
 }
 
@@ -1296,7 +1296,7 @@ static int static_test(SimDevice* devices, int numdevices, SimData* simdata, Sim
 int tester(MonocoqueSettings* ms, SimDevice* devices, int numdevices)
 {
 
-    slogi("preparing test with %i devices...", numdevices);
+    mlogi("preparing test with %i devices...", numdevices);
     SimData* simdata = malloc(sizeof(SimData));
     memset(simdata, 0, sizeof(SimData));
     simdata->simon = true;
@@ -1307,7 +1307,7 @@ int tester(MonocoqueSettings* ms, SimDevice* devices, int numdevices)
     int shmerr = simapi_universalmap_open(testsimmap, simdata);
     if (shmerr != SIMAPI_ERROR_NONE)
     {
-        slog_warn("Could not open shared telemetry memory for test mode (error %i) - test sequence will still drive local devices, but external tools won't see it", shmerr);
+        mlog_warn("Could not open shared telemetry memory for test mode (error %i) - test sequence will still drive local devices, but external tools won't see it", shmerr);
         free(testsimmap);
         testsimmap = NULL;
     }
@@ -1355,7 +1355,7 @@ int tester(MonocoqueSettings* ms, SimDevice* devices, int numdevices)
         lua_State *L = luaL_newstate();
         luaL_openlibs(L);
         
-        slogi("Using file %s", ms->test_lua_file_str);
+        mlogi("Using file %s", ms->test_lua_file_str);
         
         int top = lua_gettop(L);
         int status = luaL_loadfile(L, ms->test_lua_file_str);

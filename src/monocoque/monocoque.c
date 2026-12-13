@@ -13,7 +13,7 @@
 #include "helper/dirhelper.h"
 #include "helper/confighelper.h"
 #include "simulatorapi/simapi/simapi/simdata.h"
-#include "slog/slog.h"
+#include "muta/include/muta.h"
 #include "helper/orcania/include/orcania.h"
 
 #define PROGRAM_NAME "monocoque"
@@ -29,17 +29,17 @@ void display_banner()
 
 void orcanialib_loginfo(char* format, ...)
 {
-    slog_display(SLOG_INFO, 1, format);
+    m_log_message(M_LOG_LEVEL_INFO, format);
 }
 
 void orcanialib_logdebug(char* format, ...)
 {
-    slog_display(SLOG_DEBUG, 1, format);
+    m_log_message(M_LOG_LEVEL_DEBUG, format);
 }
 
 void orcanialib_logtrace(char* format, ...)
 {
-    slog_display(SLOG_TRACE, 1, format);
+    m_log_message(M_LOG_LEVEL_TRACE, format);
 }
 
 void SetSettingsFromParameters(Parameters* p, MonocoqueSettings* ms, char* configdir_str, char* cachedir_str)
@@ -157,53 +157,40 @@ int main(int argc, char** argv)
     }
     fprintf(stderr, "settings applied\n");
 
-  
-    slog_init("monocoque", SLOG_FLAGS_ALL, 1);
-    slog_config_t slgCfg;
-    slog_config_get(&slgCfg);
-    slgCfg.eColorFormat = SLOG_COLORING_TAG;
-    slgCfg.eDateControl = SLOG_TIME_ONLY;
-    strcpy(slgCfg.sFileName, ms->log_filename_str);
-    strcpy(slgCfg.sFilePath, ms->log_dirname_str);
-    slgCfg.nTraceTid = 0;
-    slgCfg.nToScreen = 1;
-    slgCfg.nUseHeap = 0;
-    slgCfg.nToFile = 1;
-    slgCfg.nFlush = 0;
-    slgCfg.nFlags = SLOG_FLAGS_ALL;
-    slog_config_set(&slgCfg);
-    if (ms->verbosity_count < 2)
-    {
-        slog_disable(SLOG_TRACE);
-    }
-    if (ms->verbosity_count < 1)
-    {
-        slog_disable(SLOG_DEBUG);
-    }
-    xdgWipeHandle(&xdg);
+    int mlog_mode = M_LOG_MODE_FILE;
+    int mlog_level = M_LOG_LEVEL_INFO;
+    char* logfile = NULL;
+    masprintf(&logfile, "%s/%s", ms->log_dirname_str, ms->log_filename_str);
     orcania_set_log_info(orcanialib_loginfo);
-    if(p->verbosity_count>0)
+    if (ms->verbosity_count == 1)
     {
         orcania_set_log_debug(orcanialib_logdebug);
-        orcania_set_log_trace(orcanialib_logtrace);
+        mlog_level = M_LOG_LEVEL_DEBUG;
     }
+    if (ms->verbosity_count > 2)
+    {
+        orcania_set_log_trace(orcanialib_logtrace);
+        mlog_level = M_LOG_LEVEL_TRACE;
+    }
+    m_init_logs("monocoque", mlog_mode, mlog_level, logfile, "Initializing logs");
+    xdgWipeHandle(&xdg);
 
-    slogi("Testing monocoque config file: %s", ms->config_str);
-    slogd("using diameters file %s %i", ms->tyre_diameter_config, ms->configcheck);
+    mlogi("Testing monocoque config file: %s", ms->config_str);
+    mlogd("using diameters file %s %i", ms->tyre_diameter_config, ms->configcheck);
     config_t cfg;
     config_init(&cfg);
     config_setting_t* config_devices = NULL;
     if (!config_read_file(&cfg, ms->config_str))
     {
-        sloge("Issue with monocoque config file: %s:%d - %s", config_error_file(&cfg), config_error_line(&cfg), config_error_text(&cfg));
+        mloge("Issue with monocoque config file: %s:%d - %s", config_error_file(&cfg), config_error_line(&cfg), config_error_text(&cfg));
         fprintf(stderr, "Issue with monocoque config file: %s:%d - %s\n", config_error_file(&cfg), config_error_line(&cfg), config_error_text(&cfg));
         config_destroy(&cfg);
-        slog_destroy();
+        m_close_logs();
         goto cleanup_final;
     }
     else
     {
-        slogi("Opened and validated monocoque configuration file");
+        mlogi("Opened and validated monocoque configuration file");
     }
     config_destroy(&cfg);
 
@@ -223,7 +210,7 @@ int main(int argc, char** argv)
 
         if (error != MONOCOQUE_ERROR_NONE)
         {
-            sloge("Could not proceed with tachometer configuration due to error: %i", error);
+            mloge("Could not proceed with tachometer configuration due to error: %i", error);
         }
         else
         {
@@ -238,18 +225,18 @@ int main(int argc, char** argv)
 
         if (error != MONOCOQUE_ERROR_NONE)
         {
-            sloge("Could not proceed with tachometer configuration due to error: %i", error);
+            mloge("Could not proceed with tachometer configuration due to error: %i", error);
         }
         else
         {
-            slogi("configuring tachometer with max revs: %i, granularity: %i, saving to %s", p->max_revs, p->granularity, p->save_file);
+            mlogi("configuring tachometer with max revs: %i, granularity: %i, saving to %s", p->max_revs, p->granularity, p->save_file);
             config_tachometer(p->max_revs, p->granularity, p->save_file, tachdev, sdata);
         }
 
-        slogt("freeing devices if necessary");
+        mlogt("freeing devices if necessary");
         if(tachdev->initialized == true)
         {
-            slogt("freeing tachmoeter device");
+            mlogt("freeing tachmoeter device");
             tachdev->free(tachdev);
         }
         //free(tachdev);
@@ -267,7 +254,7 @@ int main(int argc, char** argv)
         if (ms->program_action == A_PLAY)
         {
             ms->usetyreconfig = 1;
-            slogi("running monocoque in gameloop mode..");
+            mlogi("running monocoque in gameloop mode..");
 //#ifdef USE_PULSEAUDIO
             //pa_threaded_mainloop_unlock(mainloop);
             pulseaudio = true;
@@ -281,11 +268,11 @@ int main(int argc, char** argv)
             error = monocoque_mainloop(ms);
             if (error == MONOCOQUE_ERROR_NONE)
             {
-                slogi("Game loop exited succesfully with error code: %i", error);
+                mlogi("Game loop exited succesfully with error code: %i", error);
             }
             else
             {
-                sloge("Game loop exited with error code: %i", error);
+                mloge("Game loop exited with error code: %i", error);
             }
             if(ms->disable_audio == false)
             {
@@ -294,7 +281,7 @@ int main(int argc, char** argv)
         }
         else
         {
-            slogi("running monocoque in test mode...");
+            mlogi("running monocoque in test mode...");
 
             if(ms->disable_audio == false)
             {
@@ -311,12 +298,12 @@ int main(int argc, char** argv)
             DeviceSettings *ds = NULL;
             if (device_settings_load(ms->config_str, confignum, ms, &ds, &configureddevices) != 0)
             {
-                sloge("Could not load device settings");
+                mloge("Could not load device settings");
                 if (!ms->disable_audio) freesound();
-                slog_destroy();
+                m_close_logs();
                 goto cleanup_final;
             }
-            slogd("loading confignum %i, with %i devices.", confignum, configureddevices);
+            mlogd("loading confignum %i, with %i devices.", confignum, configureddevices);
             int numdevices = configureddevices;
             SimDevice *simdevices = calloc(configureddevices ? (size_t)configureddevices : 1, sizeof(*simdevices));
             SimInfo *siminfo = malloc(sizeof(*siminfo));
@@ -326,7 +313,7 @@ int main(int argc, char** argv)
                 free(siminfo);
                 device_settings_free_all(ds, configureddevices);
                 if (!ms->disable_audio) freesound();
-                slog_destroy();
+                m_close_logs();
                 goto cleanup_final;
             }
             simapi_set_faux_siminfo(siminfo);
@@ -335,11 +322,11 @@ int main(int argc, char** argv)
             error = tester(ms, simdevices, numdevices);
             if (error == MONOCOQUE_ERROR_NONE)
             {
-                slogi("Test exited succesfully with error code: %i", error);
+                mlogi("Test exited succesfully with error code: %i", error);
             }
             else
             {
-                sloge("Test exited with error code: %i", error);
+                mloge("Test exited with error code: %i", error);
             }
             for (int x = 0; x < numdevices; x++)
             {
@@ -355,7 +342,7 @@ int main(int argc, char** argv)
                 freesound();
             }
         }
-        slog_destroy();
+        m_close_logs();
     }
 
 

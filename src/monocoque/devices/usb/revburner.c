@@ -3,7 +3,7 @@
 #include <hidapi/hidapi.h>
 
 #include "../simdevice.h"
-#include "../../slog/slog.h"
+#include "../../muta/include/muta.h"
 
 const size_t REVBURNER_BUFSIZE = 8;
 
@@ -31,7 +31,7 @@ int revburner_update(USBDevice* tachdevice, int pulses)
     }
     else
     {
-        slogd("no handle");
+        mlogd("no handle");
     }
 
     return res;
@@ -49,7 +49,7 @@ int revburner_free(USBDevice* tachdevice)
 
 int revburner_init(USBDevice* tachdevice)
 {
-    slogi("initializing revburner tachometer...");
+    mlogi("initializing revburner tachometer...");
     //tachdevice->update_tachometer = revburner_device_update;
 
     int res = 0;
@@ -60,10 +60,10 @@ int revburner_init(USBDevice* tachdevice)
 
     if (!tachdevice->handle)
     {
-        sloge("Could not find attached RevBurner tachometer");
+        mloge("Could not find attached RevBurner tachometer");
         res = hid_exit();
         return 1;
     }
-    slogd("Found RevBurner Tachometer handle %i...", tachdevice->handle);
+    mlogd("Found RevBurner Tachometer handle %i...", tachdevice->handle);
     return res;
 }

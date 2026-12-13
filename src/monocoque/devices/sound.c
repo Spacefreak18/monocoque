@@ -1,6 +1,6 @@
 #include "sound.h"
 
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 
 pa_threaded_mainloop* mainloop;
 pa_context* context;
@@ -16,7 +16,7 @@ int setupsound()
 
     pa_mainloop_api *mainloop_api;
 
-    slogi("connecting pulseaudio...");
+    mlogi("connecting pulseaudio...");
     // Get a mainloop and its context
     mainloop = pa_threaded_mainloop_new();
     mainloop_api = pa_threaded_mainloop_get_api(mainloop);
@@ -30,7 +30,7 @@ int setupsound()
     // Start the mainloop
     pa_threaded_mainloop_start(mainloop);
     if (pa_context_connect(context, NULL, 0, NULL) < 0) {
-        sloge("pulseaudio connect failed");
+        mloge("pulseaudio connect failed");
         pa_threaded_mainloop_unlock(mainloop);
         return -1;
     }
@@ -40,7 +40,7 @@ int setupsound()
         pa_context_state_t context_state = pa_context_get_state(context);
         if (context_state == PA_CONTEXT_READY) break;
         if (!PA_CONTEXT_IS_GOOD(context_state)) {
-            sloge("pulseaudio context failed (state %i)", (int)context_state);
+            mloge("pulseaudio context failed (state %i)", (int)context_state);
             pa_threaded_mainloop_unlock(mainloop);
             return -1;
         }
@@ -48,7 +48,7 @@ int setupsound()
     }
 
     pa_threaded_mainloop_unlock(mainloop);
-    slogi("successfully connected pulseaudio...");
+    mlogi("successfully connected pulseaudio...");
     return 0;
 }
 
@@ -61,7 +61,7 @@ int freesound()
     if (context)
     {
         pa_context_unref(context);
-        slogt("freed pulseaudio context");
+        mlogt("freed pulseaudio context");
     }
 
     if (mainloop) {
@@ -76,7 +76,7 @@ int freesound()
 
 //int setupsound()
 //{
-//    slogi("connecting portaudio...");
+//    mlogi("connecting portaudio...");
 //}
 //
 //

@@ -5,7 +5,7 @@
 
 #include "cammusc12.h"
 #include "../../luahelper.h"
-#include "../../../slog/slog.h"
+#include "../../../muta/include/muta.h"
 
 const int cammusc12_hidupdate_buf_size = 16;
 const int cammusc12_hidledupdate_buf_size = 7;
@@ -49,12 +49,12 @@ int cammusc12_update(USBDevice* usbdevice, int maxrpm, int rpm, int gear, int ve
 
     if (usbdevice->handle)
     {
-        slogt("writing bytes x%02xx%02xx%02xx%02xx%02xx%02xx%02x from rpm %i velocity %i gear %i", bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], rpm, velocity, gear);
+        mlogt("writing bytes x%02xx%02xx%02xx%02xx%02xx%02xx%02x from rpm %i velocity %i gear %i", bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], rpm, velocity, gear);
         res = hid_write(usbdevice->handle, bytes, cammusc12_hidupdate_buf_size);
     }
     else
     {
-        slogd("no handle");
+        mlogd("no handle");
     }
 
     return res;
@@ -69,7 +69,7 @@ int cammusc12_free(USBDevice* wheeldevice)
 
     if(wheeldevice->u.wheeldevice.useLua == true)
     {
-        slogt("closing lua");
+        mlogt("closing lua");
         lua_close(wheeldevice->m.L);
     }
 
@@ -78,7 +78,7 @@ int cammusc12_free(USBDevice* wheeldevice)
 
 int cammusc12_init_(USBDevice* wheeldevice)
 {
-    slogi("initializing cammus c12 wheel...");
+    mlogi("initializing cammus c12 wheel...");
 
     int res = 0;
 
@@ -88,11 +88,11 @@ int cammusc12_init_(USBDevice* wheeldevice)
 
     if (!wheeldevice->handle)
     {
-        sloge("Could not find attached Cammus C12 Wheel");
+        mloge("Could not find attached Cammus C12 Wheel");
         res = hid_exit();
         return 1;
     }
-    slogd("Found Cammus C12 Wheel...");
+    mlogd("Found Cammus C12 Wheel...");
     return res;
 }
 
@@ -111,7 +111,7 @@ int cammusc12_init(USBDevice* wheeldevice, const char* luafile)
     {
         return res;
     }
-    slogt("Using lua file for cammus c12 device");
+    mlogt("Using lua file for cammus c12 device");
 
     lua_State* L = luaL_newstate();
     luaL_openlibs(L);
@@ -122,7 +122,7 @@ int cammusc12_init(USBDevice* wheeldevice, const char* luafile)
     if (status) {
         /* If something went wrong, error message is at the top of */
         /* the stack */
-        sloge("There is an issue with your lua script");
+        mloge("There is an issue with your lua script");
         fprintf(stderr, "Couldn't load file: %s\n", lua_tostring(L, -1));
         lua_close(L);
         return -1;
@@ -218,11 +218,11 @@ int cammusc12_customled_update(USBDevice* usbdevice, SimData* simdata)
             if (usbdevice->handle)
             {
                 res = hid_write(usbdevice->handle, bytes, cammusc12_hidupdate_buf_size);
-                slogt("writing bytes x%02xx%02xx%02xx%02xx%02xx%02xx%02x from red %i green %i blue %i", bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], red, green, blue);
+                mlogt("writing bytes x%02xx%02xx%02xx%02xx%02xx%02xx%02x from red %i green %i blue %i", bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], red, green, blue);
             }
             else
             {
-                slogd("no handle");
+                mlogd("no handle");
             }
         }
     }

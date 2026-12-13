@@ -8,7 +8,7 @@
 #include "moza.h"
 #include "moza_new.h"
 #include "../serialadapter.h"
-#include "../../slog/slog.h"
+#include "../../muta/include/muta.h"
 
 #define MOZA_TIMEOUT 1000
 #define MOZA_MAGIC_VALUE 0x0d
@@ -64,8 +64,8 @@ int moza_new_update(SerialDevice* serialdevice, SimData* simData)
     int result = 1;
     if (serialdevice->port)
     {
-        slogd("copying %i bytes to moza device", MOZA_RPM_MASK_PAYLOAD_SIZE);
-        slogt("writing bytes %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x from rpm %i maxrpm %i", bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7], bytes[8], bytes[9], bytes[10], simData->rpms, simData->maxrpm);
+        mlogd("copying %i bytes to moza device", MOZA_RPM_MASK_PAYLOAD_SIZE);
+        mlogt("writing bytes %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x from rpm %i maxrpm %i", bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7], bytes[8], bytes[9], bytes[10], simData->rpms, simData->maxrpm);
         result = monocoque_serial_write(serialdevice->id, bytes, size, MOZA_TIMEOUT);
     }
 

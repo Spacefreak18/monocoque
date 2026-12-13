@@ -4,7 +4,7 @@
 #include <hidapi/hidapi.h>
 
 #include "logitechg29.h"
-#include "../../../slog/slog.h"
+#include "../../../muta/include/muta.h"
 
 const int logitechg29_hidupdate_buf_size = 7;
 
@@ -55,14 +55,14 @@ int logitechg29_update(USBDevice* usbdevice, int maxrpm, int rpm, int gear, int 
         0x01
     };
 
-    slogt("writing bytes x%02xx%02xx%02xx%02xx%02x from rpm %i", bytes[0], bytes[1], bytes[2], bytes[3], bytes[6], rpm);
+    mlogt("writing bytes x%02xx%02xx%02xx%02xx%02x from rpm %i", bytes[0], bytes[1], bytes[2], bytes[3], bytes[6], rpm);
     if (usbdevice->handle)
     {
         res = hid_write(usbdevice->handle, bytes, logitechg29_hidupdate_buf_size);
     }
     else
     {
-        slogd("no handle");
+        mlogd("no handle");
     }
 
     return res;
@@ -80,7 +80,7 @@ int logitechg29_free(USBDevice* usbdevice)
 
 int logitechg29_init(USBDevice* usbdevice)
 {
-    slogi("initializing Logitech G29 wheel...");
+    mlogi("initializing Logitech G29 wheel...");
 
     int res = 0;
 
@@ -89,10 +89,10 @@ int logitechg29_init(USBDevice* usbdevice)
 
     if (!usbdevice->handle)
     {
-        sloge("Could not find attached Logitech G29 Wheel");
+        mloge("Could not find attached Logitech G29 Wheel");
         res = hid_exit();
         return 1;
     }
-    slogd("Found Logitech G29 Wheel...");
+    mlogd("Found Logitech G29 Wheel...");
     return res;
 }

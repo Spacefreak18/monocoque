@@ -16,7 +16,7 @@
 
 #include "simdevice.h"
 #include "../simulatorapi/simapi/simapi/simdata.h"
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 
 /* HID writes return byte counts; device updates return status codes. */
 static int usb_update_status(int result)
@@ -103,7 +103,7 @@ int wheeldev_update(SimDevice* this, SimData* simdata)
             }
             else
             {
-                sloge("GT Neo requires config file");
+                mloge("GT Neo requires config file");
             }
             break;    
     }
@@ -114,7 +114,7 @@ int wheeldev_update(SimDevice* this, SimData* simdata)
 int wheeldev_free(USBDevice* usbdevice)
 {
     WheelDevice* wheeldevice = &usbdevice->u.wheeldevice;
-    slogt("wheel device free");
+    mlogt("wheel device free");
     switch ( wheeldevice->type )
     {
         case WHEELDEV_UNKNOWN :
@@ -149,7 +149,7 @@ int wheeldev_free(USBDevice* usbdevice)
 
 int wheeldev_init(USBDevice* usbdevice, DeviceSettings* ds)
 {
-    slogi("initializing wheel or pedals device...");
+    mlogi("initializing wheel or pedals device...");
     int error = 0;
     usbdevice->hapticstate = 0;
     // detection of wheel model
@@ -158,17 +158,17 @@ int wheeldev_init(USBDevice* usbdevice, DeviceSettings* ds)
 
         case SIMDEVSUBTYPE_CAMMUSC5:
             wheeldevice->type = WHEELDEV_CAMMUSC5;
-            slogi("Attempting to initialize cammus C5");
+            mlogi("Attempting to initialize cammus C5");
             error = cammusc5_init(usbdevice);
             break;
         case SIMDEVSUBTYPE_LOGITECH_G29:
             wheeldevice->type = WHEELDEV_LOGITECHG29;
-            slogi("Attempting to initialize Logitech G29");
+            mlogi("Attempting to initialize Logitech G29");
             error = logitechg29_init(usbdevice);
             break;
         case SIMDEVSUBTYPE_CAMMUSC12:
             wheeldevice->type = WHEELDEV_CAMMUSC12;
-            slogi("Attempting to initialize cammus C12");
+            mlogi("Attempting to initialize cammus C12");
 
             if(ds->has_config == true)
             {
@@ -189,7 +189,7 @@ int wheeldev_init(USBDevice* usbdevice, DeviceSettings* ds)
             break;
         case SIMDEVSUBTYPE_SIMAGICGTNEO:
             wheeldevice->type = WHEELDEV_SIMAGICGTNEO;
-            slogi("Attempting to initialize Simagic GT Neo");
+            mlogi("Attempting to initialize Simagic GT Neo");
 
             if(ds->has_config == true)
             {
@@ -205,7 +205,7 @@ int wheeldev_init(USBDevice* usbdevice, DeviceSettings* ds)
             }
             else
             {
-                sloge("Simagic GT Neo requires lua config file to function");
+                mloge("Simagic GT Neo requires lua config file to function");
                 error = -1;
             }
             break;
@@ -214,7 +214,7 @@ int wheeldev_init(USBDevice* usbdevice, DeviceSettings* ds)
             error = simagicp1000_init(usbdevice);
             break;
         case (SIMDEVSUBTYPE_CSLELITEV3PEDALS):
-            slogi("Attempting to initialize CSL Elite V3 Pedals");
+            mlogi("Attempting to initialize CSL Elite V3 Pedals");
             wheeldevice->type = WHEELDEV_CSLELITEV3PEDALS;
             error = cslelitev3_init(usbdevice);
             break;
@@ -223,7 +223,7 @@ int wheeldev_init(USBDevice* usbdevice, DeviceSettings* ds)
             error = simnetpedals_init(usbdevice);
             break;
         default:
-            slogw("Possibly unknown wheel device");
+            mlogw("Possibly unknown wheel device");
     }
 
 

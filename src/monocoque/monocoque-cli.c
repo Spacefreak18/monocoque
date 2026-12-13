@@ -5,6 +5,7 @@
 #include <string.h>
 #include <basedir_fs.h>
 
+#include "muta/include/muta.h"
 #include "helper/orcania/include/orcania.h"
 
 #define PROGRAM_NAME "monocoque"
@@ -18,6 +19,21 @@ void display_banner()
     printf("__  /|_/ /_  / / /_   |/ /_  / / /  /    _  / / /  / / /  / / /__  __/   \n");
     printf("_  /  / / / /_/ /_  /|  / / /_/ // /___  / /_/ // /_/ // /_/ / _  /___   \n");
     printf("/_/  /_/  \\____/ /_/ |_/  \\____/ \\____/  \\____/ \\___\\_\\\\____/  /_____/   \n");
+}
+
+void orcanialib_loginfo(char* format, ...)
+{
+    m_log_message(M_LOG_LEVEL_INFO, format);
+}
+
+void orcanialib_logdebug(char* format, ...)
+{
+    m_log_message(M_LOG_LEVEL_DEBUG, format);
+}
+
+void orcanialib_logtrace(char* format, ...)
+{
+    m_log_message(M_LOG_LEVEL_TRACE, format);
 }
 
 void SetSettingsFromParameters(Parameters* p, MonocoqueSettings* ms, char* configdir_str, char* cachedir_str)
@@ -148,42 +164,36 @@ int main(int argc, char** argv)
     fprintf(stderr, "settings applied\n");
 
   
-    slog_init("monocoque", SLOG_FLAGS_ALL, 1);
-    slog_config_t slgCfg;
-    slog_config_get(&slgCfg);
-    slgCfg.eColorFormat = SLOG_COLORING_TAG;
-    slgCfg.eDateControl = SLOG_TIME_ONLY;
-    strcpy(slgCfg.sFileName, ms->log_filename_str);
-    strcpy(slgCfg.sFilePath, ms->log_dirname_str);
-    slgCfg.nTraceTid = 0;
-    slgCfg.nToScreen = 1;
-    slgCfg.nUseHeap = 0;
-    slgCfg.nToFile = 1;
-    slgCfg.nFlush = 0;
-    slgCfg.nFlags = SLOG_FLAGS_ALL;
-    slog_config_set(&slgCfg);
-    if (ms->verbosity_count < 2)
+    int mlog_mode = M_LOG_MODE_FILE;
+    int mlog_level = M_LOG_LEVEL_INFO;
+    char* logfile = NULL;
+    masprintf(&logfile, "%s/%s", ms->log_dirname_str, ms->log_filename_str);
+    orcania_set_log_info(orcanialib_loginfo);
+    if (ms->verbosity_count == 1)
     {
-        slog_disable(SLOG_TRACE);
+        orcania_set_log_debug(orcanialib_logdebug);
+        mlog_level = M_LOG_LEVEL_DEBUG;
     }
-    if (ms->verbosity_count < 1)
+    if (ms->verbosity_count > 2)
     {
-        slog_disable(SLOG_DEBUG);
+        orcania_set_log_trace(orcanialib_logtrace);
+        mlog_level = M_LOG_LEVEL_TRACE;
     }
+    m_init_logs("monocoque", mlog_mode, mlog_level, logfile, "Initializing logs");
     xdgWipeHandle(&xdg);
 
 
-    slogi("Testing monocoque config file: %s", ms->config_str);
-    slogd("using diameters file %s", ms->tyre_diameter_config);
+    mlogi("Testing monocoque config file: %s", ms->config_str);
+    mlogd("using diameters file %s", ms->tyre_diameter_config);
     config_t *cfg = open_monocoque_config(ms->config_str);
     if (cfg == NULL)
     {
-        sloge("Issue with monocoque config file: %s", ms->config_str);
+        mloge("Issue with monocoque config file: %s", ms->config_str);
         fprintf(stderr, "Issue with monocoque config file: %s\n", ms->config_str);
-        slog_destroy();
+        m_close_logs();
         goto cleanup_final;
     }
-    slogi("Opened and validated monocoque configuration file");
+    mlogi("Opened and validated monocoque configuration file");
     config_destroy(cfg);
     free(cfg);
 
@@ -196,7 +206,7 @@ int main(int argc, char** argv)
     if (ms->program_action == A_PLAY)
     {
         ms->usetyreconfig = true;
-        slogi("running monocoque in gameloop mode..");
+        mlogi("running monocoque in gameloop mode..");
 //#i USE_PULSEAUDIO
         //pa_threaded_mainloop_unlock(mainloop);
         pulseaudio = true;
@@ -211,11 +221,11 @@ int main(int argc, char** argv)
         error = monocoque_mainloop(ms);
         if (error == MONOCOQUE_ERROR_NONE)
         {
-            slogi("Game loop exited succesfully with error code: %i", error);
+            mlogi("Game loop exited succesfully with error code: %i", error);
         }
         else
         {
-            sloge("Game loop exited with error code: %i", error);
+            mloge("Game loop exited with error code: %i", error);
         }
         if(ms->disable_audio == false)
         {
@@ -224,7 +234,7 @@ int main(int argc, char** argv)
     }
     else
     {
-        slogi("running monocoque in test mode...");
+        mlogi("running monocoque in test mode...");
 
         if(ms->disable_audio == false)
         {
@@ -240,12 +250,12 @@ int main(int argc, char** argv)
         DeviceSettings *ds = NULL;
         if (device_settings_load(ms->config_str, confignum, ms, &ds, &configureddevices) != 0)
         {
-            sloge("Could not load device settings");
+            mloge("Could not load device settings");
             if (!ms->disable_audio) freesound();
-            slog_destroy();
+            m_close_logs();
             goto cleanup_final;
         }
-        slogd("loading confignum %i, with %i devices.", confignum, configureddevices);
+        mlogd("loading confignum %i, with %i devices.", confignum, configureddevices);
         int numdevices = configureddevices;
         SimDevice *simdevices = calloc(configureddevices ? (size_t)configureddevices : 1, sizeof(*simdevices));
         SimInfo *siminfo = malloc(sizeof(*siminfo));
@@ -255,7 +265,7 @@ int main(int argc, char** argv)
             free(siminfo);
             device_settings_free_all(ds, configureddevices);
             if (!ms->disable_audio) freesound();
-            slog_destroy();
+            m_close_logs();
             goto cleanup_final;
         }
         simapi_set_faux_siminfo(siminfo);
@@ -264,11 +274,11 @@ int main(int argc, char** argv)
         error = tester(ms, simdevices, numdevices);
         if (error == MONOCOQUE_ERROR_NONE)
         {
-            slogi("Test exited succesfully with error code: %i", error);
+            mlogi("Test exited succesfully with error code: %i", error);
         }
         else
         {
-            sloge("Test exited with error code: %i", error);
+            mloge("Test exited with error code: %i", error);
         }
         for (int x = 0; x < numdevices; x++)
         {
@@ -284,7 +294,7 @@ int main(int argc, char** argv)
             freesound();
         }
     }
-    slog_destroy();
+    m_close_logs();
 
 
 cleanup_final:

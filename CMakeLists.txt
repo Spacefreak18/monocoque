@@ -86,7 +86,8 @@ endif()
 #	PATH_SUFFIXES lib)
 #
 set(HIDAPI_WITH_LIBUSB FALSE) # surely will be used only on Linux
-set(BUILD_SHARED_LIBS TRUE) # HIDAPI as static library on all platforms
+set(BUILD_SHARED_LIBS FALSE) # HIDAPI as static library on all platforms
+set(BUILD_STATIC TRUE)
 
 if(BUILD_SHARED)
     add_library(monocoque SHARED src/monocoque/monocoque.c)
@@ -136,16 +137,17 @@ add_subdirectory(src/monocoque/gameloop)
 add_subdirectory(src/monocoque/simulatorapi)
 add_subdirectory(src/monocoque/helper)
 add_subdirectory(src/monocoque/devices)
-add_subdirectory(src/monocoque/slog)
+add_compile_definitions(M_DISABLE_JOURNALD=1)
+add_subdirectory(src/monocoque/muta)
 
-target_link_libraries(monocoque m hidapi-hidraw pulse serialport xml2 argtable2 config gameloop helper devices slog simulatorapi uv xdg-basedir Lua::Lua)
-target_include_directories(monocoque PUBLIC config ${LIBXML_INCLUDE_DIR} ${LUA_INCLUDE_DIR})
-target_link_libraries(monocoque-cli m hidapi-hidraw pulse serialport xml2 argtable2 config gameloop helper devices slog simulatorapi uv xdg-basedir Lua::Lua)
-target_include_directories(monocoque-cli PUBLIC config ${LIBXML_INCLUDE_DIR} ${LUA_INCLUDE_DIR})
+target_link_libraries(monocoque m hidapi-hidraw pulse serialport argtable2 config gameloop helper devices muta_static simulatorapi uv xdg-basedir Lua::Lua)
+target_include_directories(monocoque PUBLIC ${LUA_INCLUDE_DIR})
+target_link_libraries(monocoque-cli m hidapi-hidraw pulse serialport argtable2 config gameloop helper devices muta_static simulatorapi uv xdg-basedir Lua::Lua)
+target_include_directories(monocoque-cli PUBLIC ${LUA_INCLUDE_DIR})
 if(BUILD_GUI)
     add_subdirectory(src/monocoque/mgui)
-    target_link_libraries(monocoque-gui m hidapi-hidraw pulse serialport xml2 argtable2 config mgui gameloop helper devices slog simulatorapi uv xdg-basedir Lua::Lua)
-    target_include_directories(monocoque-gui PUBLIC config ${LIBXML_INCLUDE_DIR} ${LUA_INCLUDE_DIR})
+    target_link_libraries(monocoque-gui m hidapi-hidraw pulse serialport argtable2 config mgui gameloop helper devices muta_static simulatorapi uv xdg-basedir Lua::Lua)
+    target_include_directories(monocoque-gui PUBLIC ${LUA_INCLUDE_DIR})
 endif()
 
 

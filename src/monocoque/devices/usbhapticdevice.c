@@ -11,7 +11,7 @@
 
 #include "../../helper/confighelper.h"
 #include "../../simulatorapi/simapi/simapi/simdata.h"
-#include "../../slog/slog.h"
+#include "../../muta/include/muta.h"
 
 
 int usbhapticdev_update(USBGenericHapticDevice* usbhapticdevice, SimData* simdata, int tyre, int useconfig, int* configcheck, char* configfile)
@@ -60,7 +60,7 @@ int usbhapticdev_update(USBGenericHapticDevice* usbhapticdevice, SimData* simdat
 
 int usbhapticdev_free(USBGenericHapticDevice* usbhapticdevice)
 {
-    slogt("closing usb haptic device");
+    mlogt("closing usb haptic device");
     switch ( usbhapticdevice->type )
     {
         case USBHAPTIC_CSLELITEV3PEDALS:
@@ -81,14 +81,14 @@ int usbhapticdev_init(USBGenericHapticDevice* usbhapticdevice, DeviceSettings* d
 {
     if(siminfo->SimSupportsHapticEffects == false)
     {
-        slogi("This sim does not support haptic effects");
+        mlogi("This sim does not support haptic effects");
         return MONOCOQUE_ERROR_UNSUPPORTED_SIM_FEATURE;
     }
 
     int error = 0;
     initializeHapticEffect(&this->m.hapticeffect, &ds->hapticsettings, ms);
 
-    slogi("initializing standalone usb haptic device...");
+    mlogi("initializing standalone usb haptic device...");
     // detection of usb device model
     switch (ds->dev_subsubtype) {
         case (SIMDEVSUBTYPE_SIMAGICP1000PEDALS):
@@ -104,7 +104,7 @@ int usbhapticdev_init(USBGenericHapticDevice* usbhapticdevice, DeviceSettings* d
             error = simnetpedals_init(usbhapticdevice);
             break;
         default:
-            slogw("Possibly unknown device");
+            mlogw("Possibly unknown device");
     }
 
     return error;

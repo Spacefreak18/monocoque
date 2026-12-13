@@ -5,6 +5,7 @@
 #include <string.h>
 #include <basedir_fs.h>
 
+#include "muta/include/muta.h"
 #include "helper/orcania/include/orcania.h"
 
 #include "mgui/uiconfighelper.h"
@@ -23,6 +24,21 @@ Parameters* p;
 char **m_argv;
 int m_argc;
 int appstate = 0;
+
+void orcanialib_loginfo(char* format, ...)
+{
+    m_log_message(M_LOG_LEVEL_INFO, format);
+}
+
+void orcanialib_logdebug(char* format, ...)
+{
+    m_log_message(M_LOG_LEVEL_DEBUG, format);
+}
+
+void orcanialib_logtrace(char* format, ...)
+{
+    m_log_message(M_LOG_LEVEL_TRACE, format);
+}
 
 void SetSettingsFromParameters(Parameters* p, MonocoqueSettings* ms, char* configdir_str, char* cachedir_str)
 {
@@ -134,28 +150,22 @@ int monocoque_initialize(int argc, char** argv)
         free(configdir_str);
     }
   
-    slog_init("monocoque", SLOG_FLAGS_ALL, 1);
-    slog_config_t slgCfg;
-    slog_config_get(&slgCfg);
-    slgCfg.eColorFormat = SLOG_COLORING_TAG;
-    slgCfg.eDateControl = SLOG_TIME_ONLY;
-    strcpy(slgCfg.sFileName, ms.log_filename_str);
-    strcpy(slgCfg.sFilePath, ms.log_dirname_str);
-    slgCfg.nTraceTid = 0;
-    slgCfg.nToScreen = 1;
-    slgCfg.nUseHeap = 0;
-    slgCfg.nToFile = 1;
-    slgCfg.nFlush = 0;
-    slgCfg.nFlags = SLOG_FLAGS_ALL;
-    slog_config_set(&slgCfg);
-    if (ms.verbosity_count < 2)
+    int mlog_mode = M_LOG_MODE_FILE;
+    int mlog_level = M_LOG_LEVEL_INFO;
+    char* logfile = NULL;
+    masprintf(&logfile, "%s/%s", ms.log_dirname_str, ms.log_filename_str);
+    orcania_set_log_info(orcanialib_loginfo);
+    if (ms.verbosity_count == 1)
     {
-        slog_disable(SLOG_TRACE);
+        orcania_set_log_debug(orcanialib_logdebug);
+        mlog_level = M_LOG_LEVEL_DEBUG;
     }
-    if (ms.verbosity_count < 1)
+    if (ms.verbosity_count > 2)
     {
-        slog_disable(SLOG_DEBUG);
+        orcania_set_log_trace(orcanialib_logtrace);
+        mlog_level = M_LOG_LEVEL_TRACE;
     }
+    m_init_logs("monocoque", mlog_mode, mlog_level, logfile, "Initializing logs");
     xdgWipeHandle(&xdg);
 
 
@@ -491,7 +501,7 @@ static App *i_create(void)
 
     monocoque_initialize(m_argc, m_argv);
     ms.cfg = open_monocoque_config(ms.config_str);
-    slogd("opened monocoque configuration");
+    mlogd("opened monocoque configuration");
 
     // find a better spot for this
     dbind(SimData, uint32_t, velocity);
@@ -573,6 +583,7 @@ static void i_destroy(App **app)
     osapp_finish();
     window_destroy(&(*app)->window);
     heap_delete(app, App);
+    m_close_logs();
 }
 
 

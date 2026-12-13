@@ -11,7 +11,7 @@
 #include "../helper/confighelper.h"
 #include "../gameloop/gameloop.h"
 #include "../gameloop/loopdata.h"
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 
 
 test_loop_args* test_loop_data;
@@ -328,7 +328,7 @@ static void addLedDeviceLayout(AddDeviceData* data)
 static void i_OnSaveDevice(AddDeviceData *data, Event *e)
 {
     update_device_data_from_controls(data);
-    slogd("Attempting save of device class %i device type %i device %s", data->ds->dev_type, data->ds->dev_subtype, data->ds->dev);
+    mlogd("Attempting save of device class %i device type %i device %s", data->ds->dev_type, data->ds->dev_subtype, data->ds->dev);
 
     save_device_config(data->ms->cfg, data->ms->config_str, data->confignum, data->devicenum, data->ds);
 

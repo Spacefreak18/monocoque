@@ -6,7 +6,7 @@
 #include "cslelitev3.h"
 
 #include "../../helper/confighelper.h"
-#include "../../slog/slog.h"
+#include "../../muta/include/muta.h"
 
 const char* SYSFSRUMBLEPATH = "/sys/module/hid_fanatec/drivers/hid:f*/0003:0EB7:183B.*/rumble";
 
@@ -53,7 +53,7 @@ int cslelitev3_free(USBDevice* usbdevice)
 
 int cslelitev3_init(USBDevice* usbdevice)
 {
-    slogi("initializing CSL Elite V3 Pedals...");
+    mlogi("initializing CSL Elite V3 Pedals...");
 
     int res = 0;
 
@@ -82,11 +82,11 @@ int cslelitev3_init(USBDevice* usbdevice)
     globfree(&globlist);
 
     if (res == 1) {
-        sloge("Could not find attach Club Sport Elite V3 Pedals");
+        mloge("Could not find attach Club Sport Elite V3 Pedals");
         return res;
     }
     if (res == 2) {
-        sloge("Permissions issue finding Club Sport Elite V3 Pedals");
+        mloge("Permissions issue finding Club Sport Elite V3 Pedals");
         return res;
     }
 
@@ -94,11 +94,11 @@ int cslelitev3_init(USBDevice* usbdevice)
 
     if (!usbdevice->filehandle)
     {
-        sloge("Could not open pedal device...");
+        mloge("Could not open pedal device...");
         return res;
     }
 
-    slogd("CSL Elite V3 Pedals Successfully initialized...");
+    mlogd("CSL Elite V3 Pedals Successfully initialized...");
 
     return res;
 }

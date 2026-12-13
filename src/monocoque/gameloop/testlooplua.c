@@ -2,7 +2,7 @@
 #include <string.h>
 #include "testlooplua.h"
 
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 #include "../devices/simdevice.h"
 #include "../simulatorapi/simapi/simapi/simmapper.h"
 #include "../simulatorapi/simapi/simapi/simmap.h"
@@ -43,13 +43,13 @@ int monocoque_test_update_devices(lua_State *L)
     int numdevices = (int)lua_tointeger(L, -1);
     lua_pop(L, 1);
     
-    slogt("lua called c function monocoque_test_update_devices on %i devices and rpms is %i", numdevices, simdata->rpms);
+    mlogt("lua called c function monocoque_test_update_devices on %i devices and rpms is %i", numdevices, simdata->rpms);
     update_devices(devices, numdevices, simdata, testsimmap);
 }
 
 int monocoque_test_sleep(lua_State *L)
 {
-    slogt("lua called c function monocoque_test_sleep");
+    mlogt("lua called c function monocoque_test_sleep");
 
     int sleep_time = lua_tonumber(L, 1);
 
@@ -58,7 +58,7 @@ int monocoque_test_sleep(lua_State *L)
 
 int monocoque_test_set_rpms(lua_State *L)
 {
-    slogt("lua called c function monocoque_test_set_rpms");
+    mlogt("lua called c function monocoque_test_set_rpms");
 
     int rpms = lua_tonumber(L, 1);
 
@@ -72,7 +72,7 @@ int monocoque_test_set_rpms(lua_State *L)
 
 int monocoque_test_set_max_rpms(lua_State *L)
 {
-    slogt("lua called c function monocoque_test_set_max_rpms");
+    mlogt("lua called c function monocoque_test_set_max_rpms");
 
     int maxrpms = lua_tonumber(L, 1);
 

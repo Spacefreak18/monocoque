@@ -7,7 +7,7 @@
 #include "arduino.h"
 #include "../luahelper.h"
 #include "../serialadapter.h"
-#include "../../slog/slog.h"
+#include "../../muta/include/muta.h"
 
 #define arduino_timeout 9000
 
@@ -21,7 +21,7 @@ int arduino_check(enum sp_return result)
             return 1;
         case SP_ERR_FAIL:
             error_message = sp_last_error_message();
-            sloge("error: serial write failed: %s", error_message);
+            mloge("error: serial write failed: %s", error_message);
             sp_free_error_message(error_message);
         case SP_ERR_SUPP:
             printf("Error: Not supported.\n");
@@ -36,7 +36,7 @@ int arduino_check(enum sp_return result)
 int arduino_update(SerialDevice* serialdevice, void* data, size_t size)
 {
     int result = 1;
-    slogt("copying %i bytes to arduino device", size);
+    mlogt("copying %i bytes to arduino device", size);
     result = monocoque_serial_write(serialdevice->id, data, size, arduino_timeout);
 
     return result;
@@ -58,7 +58,7 @@ int GetNumberOfLeds(SerialDevice* serialdevice, int* numlights)
 
     while (count < 4)
     {
-        slogi("Attempting to retrieve num lights from port...");
+        mlogi("Attempting to retrieve num lights from port...");
 
         size_t bufsize1 = 11;
         size_t recv_bufsize1 = 5;
@@ -83,7 +83,7 @@ int GetNumberOfLeds(SerialDevice* serialdevice, int* numlights)
 
         int result = 0;
         unsigned int timeout = 6000;
-        slogd("Sending message to get num lights");
+        mlogd("Sending message to get num lights");
         monocoque_wait_for_event(serialdevice->id, 6);
 
         result = monocoque_serial_write(serialdevice->id, &bytes1, bufsize1, arduino_timeout);
@@ -117,7 +117,7 @@ int GetNumberOfLeds(SerialDevice* serialdevice, int* numlights)
         else
             if (bytesWaiting < 0)
             {
-                sloge("Error getting bytes available from serial port: %d", bytesWaiting);
+                mloge("Error getting bytes available from serial port: %d", bytesWaiting);
                 retval = -1;
                 break;
             }
@@ -146,7 +146,7 @@ int arduino_custom_init(SerialDevice* serialdevice, const char* portdev, const c
     if(uselights == true)
     {
         error = GetNumberOfLeds(serialdevice, &numlights);
-        slogi("numlights is %i\n", numlights);
+        mlogi("numlights is %i\n", numlights);
         // close, error and free if numlights is 0
         serialdevice->numleds = numlights;
     }
@@ -157,7 +157,7 @@ int arduino_custom_init(SerialDevice* serialdevice, const char* portdev, const c
     }
 
 
-    slogi("LUA config specified for this device... initializing...");
+    mlogi("LUA config specified for this device... initializing...");
 
     lua_State* L = luaL_newstate();
     luaL_openlibs(L);
@@ -177,7 +177,7 @@ int arduino_custom_init(SerialDevice* serialdevice, const char* portdev, const c
 
     serialdevice->m.L = L;
 
-    slogi("LUA config setup successful.");
+    mlogi("LUA config setup successful.");
     
     return 0;
 }
@@ -259,7 +259,7 @@ int arduino_simled_update(SerialDevice* serialdevice, SimData* simdata)
         }
     }
 
-    slogt("Updating arduino device lights to %i", litleds);
+    mlogt("Updating arduino device lights to %i", litleds);
     // we can add configs to set all the colors
     size_t size = sizeof(bytes);
 
@@ -347,7 +347,7 @@ int arduino_customled_update(SerialDevice* serialdevice, SimData* simdata)
     size_t size = sizeof(bytes);
     result = arduino_update(serialdevice, &bytes, size);
 
-    slogt("custom led wrote %i bytes", result);
+    mlogt("custom led wrote %i bytes", result);
 
     return result;
 }
@@ -412,7 +412,7 @@ int arduino_custom_update(SerialDevice* serialdevice, SimData* simdata)
     lua_getglobal(L,"myFunc");
     if (lua_pcall(L, 0, 0, 0) != LUA_OK)
     {
-        sloge("Error calling Lua script: %s\n", lua_tostring(L, -1));
+        mloge("Error calling Lua script: %s\n", lua_tostring(L, -1));
     }
 
     lua_getglobal(L, "Message");
@@ -421,7 +421,7 @@ int arduino_custom_update(SerialDevice* serialdevice, SimData* simdata)
         const char *msg = lua_tostring(L, -1);
         size_t size = strlen(msg);
         result = arduino_update(serialdevice, (void*) msg, size);
-        slogt("custom arduino wrote message %s of %i bytes", msg, result);
+        mlogt("custom arduino wrote message %s of %i bytes", msg, result);
     }
 
     // Clean up

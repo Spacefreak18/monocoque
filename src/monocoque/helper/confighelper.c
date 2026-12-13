@@ -10,7 +10,7 @@
 #include "confighelper.h"
 #include "dirhelper.h"
 
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 #include "parameters.h"
 
 
@@ -59,25 +59,25 @@ int strtoeffecttype(const char* effect, DeviceSettings* ds)
     if (strcicmp(effect, "ABS") == 0)
     {
         ds->is_valid = true;
-        slogt("found abas effect set");
+        mlogt("found abas effect set");
         ds->hapticsettings.effect_type = EFFECT_ABSBRAKES;
     }
     if ((strcicmp(effect, "SLIP") == 0) || (strcicmp(effect, "TYRESLIP") == 0) || (strcicmp(effect, "TIRESLIP") == 0))
     {
         ds->is_valid = true;
-        slogt("found tyreslip effect set");
+        mlogt("found tyreslip effect set");
         ds->hapticsettings.effect_type = EFFECT_TYRESLIP;
     }
     if ((strcicmp(effect, "LOCK") == 0) || (strcicmp(effect, "TYRELOCK") == 0) || (strcicmp(effect, "TIRELOCK") == 0))
     {
         ds->is_valid = true;
-        slogt("found tyreslock effect set");
+        mlogt("found tyreslock effect set");
         ds->hapticsettings.effect_type = EFFECT_TYRELOCK;
     }
 
     if (ds->is_valid == false)
     {
-        slogw("effect %s is not a valid effect", effect);
+        mlogw("effect %s is not a valid effect", effect);
     }
 
     ds->is_valid = true;
@@ -158,7 +158,7 @@ int strtodevsubsubtype(const char* device_subsubtype, DeviceSettings* ds)
 
     if(devfound == false)
     {
-        slogw("%s does not appear to be a valid device sub sub type, but attempting to continue with other devices", device_subsubtype);
+        mlogw("%s does not appear to be a valid device sub sub type, but attempting to continue with other devices", device_subsubtype);
         return MONOCOQUE_ERROR_INVALID_DEV;
     }
     return MONOCOQUE_ERROR_NONE;
@@ -209,7 +209,7 @@ int strtodevsubtype(const char* device_subtype, DeviceSettings* ds, int simdev)
             }
             if (strcicmp(device_subtype, "SerialHaptic") == 0 || strcicmp(device_subtype, "Haptic") == 0)
             {
-                slogt("found serial haptic device settings");
+                mlogt("found serial haptic device settings");
                 ds->dev_subtype = SIMDEVTYPE_SERIALHAPTIC;
                 break;
             }
@@ -223,7 +223,7 @@ int strtodevsubtype(const char* device_subtype, DeviceSettings* ds, int simdev)
             break;
         default:
             ds->is_valid = false;
-            slogw("%s does not appear to be a valid device sub type, but attempting to continue with other devices", device_subtype);
+            mlogw("%s does not appear to be a valid device sub type, but attempting to continue with other devices", device_subtype);
             return MONOCOQUE_ERROR_INVALID_DEV;
     }
     ds->is_valid = true;
@@ -253,7 +253,7 @@ int strtodev(const char* device_type, const char* device_subtype, DeviceSettings
             else
             {
                 ds->is_valid = false;
-                slogi("%s does not appear to be a valid device type, but attempting to continue with other devices", device_type);
+                mlogi("%s does not appear to be a valid device type, but attempting to continue with other devices", device_type);
                 return MONOCOQUE_ERROR_INVALID_DEV;
             }
     ds->is_valid = true;
@@ -266,7 +266,7 @@ int getNumberOfConfigs(const char* config_file_str)
     config_init(&cfg);
     if (!config_read_file(&cfg, config_file_str))
     {
-        sloge("%s:%d - %s", config_error_file(&cfg), config_error_line(&cfg), config_error_text(&cfg));
+        mloge("%s:%d - %s", config_error_file(&cfg), config_error_line(&cfg), config_error_text(&cfg));
         return -1;
     }
     config_setting_t* config = NULL;
@@ -386,7 +386,7 @@ int getconfigtouse(const char* config_file_str, const char* car, int simexe, int
 
     if (!config_read_file(&cfg, config_file_str))
     {
-        sloge("%s:%d - %s", config_error_file(&cfg), config_error_line(&cfg), config_error_text(&cfg));
+        mloge("%s:%d - %s", config_error_file(&cfg), config_error_line(&cfg), config_error_text(&cfg));
         config_destroy(&cfg);
         return -1;
     }
@@ -435,7 +435,7 @@ int getconfigtouse(const char* config_file_str, const char* car, int simexe, int
                 priority = 2;
         }
 
-        slogt("Config %d priority %d", i, priority);
+        mlogt("Config %d priority %d", i, priority);
         if (priority > best_priority)
         {
             best_priority = priority;
@@ -447,7 +447,7 @@ int getconfigtouse(const char* config_file_str, const char* car, int simexe, int
     }
 
     config_destroy(&cfg);
-    slogt("Selected config %d (priority %d)", best_config, best_priority);
+    mlogt("Selected config %d (priority %d)", best_config, best_priority);
     return best_config;
 }
 
@@ -491,7 +491,7 @@ static int load_device_specific_config(const char* config_file, DeviceSettings* 
     ds->has_config = false;
     if(config_file == NULL)
     {
-        slogt("config set to none");
+        mlogt("config set to none");
     }
     else
     {
@@ -506,7 +506,7 @@ static int load_device_specific_config(const char* config_file, DeviceSettings* 
         {
             ds->specific_config_file = strdup(config_file);
             ds->specific_config_file = expand_tilde(ds->specific_config_file);
-            slogt("will try to load config file at %s", ds->specific_config_file);
+            mlogt("will try to load config file at %s", ds->specific_config_file);
         }
     }
 
@@ -515,7 +515,7 @@ static int load_device_specific_config(const char* config_file, DeviceSettings* 
     {
         if(ds->has_config == false)
         {
-            slogw("Tachometer must have a device specific config file!. Skipping configured tachometer device.");
+            mlogw("Tachometer must have a device specific config file!. Skipping configured tachometer device.");
             return 1;
         }
     }
@@ -524,7 +524,7 @@ static int load_device_specific_config(const char* config_file, DeviceSettings* 
 
 int configcheck(const char* config_file_str, int confignum, int* devices)
 {
-    slogt("ui config check");
+    mlogt("ui config check");
     config_t cfg;
     config_init(&cfg);
     if (!config_read_file(&cfg, config_file_str))
@@ -535,7 +535,7 @@ int configcheck(const char* config_file_str, int confignum, int* devices)
     config_setting_t* config = NULL;
     config = config_lookup(&cfg, "configs");
     config_setting_t* selectedconfig = config_setting_get_elem(config, confignum);
-    slogt("selected num %i", confignum);
+    mlogt("selected num %i", confignum);
     config_setting_t* config_devices = NULL;
     config_devices = config_setting_lookup(selectedconfig, "devices");
     *devices = config_setting_length(config_devices);
@@ -567,7 +567,7 @@ static int config_get_device(const config_setting_t *entry, DeviceSettings *ds)
 int devsetup(const char* device_type, const char* device_subtype, const char* config_file, MonocoqueSettings* ms, DeviceSettings* ds, config_setting_t* device_settings)
 {
     int error = MONOCOQUE_ERROR_NONE;
-    //slogt("Called device setup with %s %s %s", device_type, device_subtype, config_file);
+    //mlogt("Called device setup with %s %s %s", device_type, device_subtype, config_file);
     ds->dev_type = SIMDEV_UNKNOWN;
 
     error = strtodev(device_type, device_subtype, ds);
@@ -598,10 +598,10 @@ int devsetup(const char* device_type, const char* device_subtype, const char* co
             config_setting_lookup_int(device_settings, "granularity", &ds->tachsettings.granularity);
             if (ds->tachsettings.granularity < 0 || ds->tachsettings.granularity > 4 || ds->tachsettings.granularity == 3)
             {
-                slogd("No or invalid valid set for tachometer granularity, setting to 1");
+                mlogd("No or invalid valid set for tachometer granularity, setting to 1");
                 ds->tachsettings.granularity = 1;
             }
-            slogi("Tachometer granularity set to %i", ds->tachsettings.granularity);
+            mlogi("Tachometer granularity set to %i", ds->tachsettings.granularity);
         }
         ds->tachsettings.use_pulses = true;
         if (ms->program_action == A_PLAY || ms->program_action == A_TEST)
@@ -667,7 +667,7 @@ int devsetup(const char* device_type, const char* device_subtype, const char* co
             config_setting_lookup_float(device_settings, "fanpower", &fanpower);
             ds->serialdevsettings.fanpower = fanpower;
 
-            slogt("set port baud rate to %i, ampfactor %f, fanpower %f", baud, ampfactor, fanpower);
+            mlogt("set port baud rate to %i, ampfactor %f, fanpower %f", baud, ampfactor, fanpower);
 
         }
 
@@ -676,7 +676,7 @@ int devsetup(const char* device_type, const char* device_subtype, const char* co
     ds->has_haptic_effects = false;
     if (ds->dev_subtype == SIMDEVTYPE_USBHAPTIC || ds->dev_subtype == SIMDEVTYPE_USBWHEEL || ds->dev_type == SIMDEV_SOUND || ds->dev_subtype == SIMDEVTYPE_SERIALHAPTIC)
     {
-        slogt("analysing haptic effect settings");
+        mlogt("analysing haptic effect settings");
         ds->has_haptic_effects = true;
         const char* effect;
         config_setting_lookup_string(device_settings, "effect", &effect);
@@ -688,7 +688,7 @@ int devsetup(const char* device_type, const char* device_subtype, const char* co
             int found = config_setting_lookup_float(device_settings, "threshold", &ds->hapticsettings.threshold);
         }
 
-        slogi("reading configured haptic effect settings");
+        mlogi("reading configured haptic effect settings");
         ds->hapticsettings.frequency = 0;
         ds->hapticsettings.frequencyMax = 0;
         ds->hapticsettings.amplitude = 50;
@@ -712,7 +712,7 @@ int devsetup(const char* device_type, const char* device_subtype, const char* co
             if (found == 0)
             {
                 ds->hapticsettings.modulation = EFFECT_MODULATION_NONE;
-                slogd("Effect modulation not found, set to none");
+                mlogd("Effect modulation not found, set to none");
             }
             else
             {
@@ -722,26 +722,26 @@ int devsetup(const char* device_type, const char* device_subtype, const char* co
                     if(ds->hapticsettings.frequencyMax == 0 || ds->hapticsettings.frequencyMax < ds->hapticsettings.frequency)
                     {
                         ds->hapticsettings.modulation = EFFECT_MODULATION_NONE;
-                        slogw("Falling back to no frequency modulation since frequencyMax is either not set or set below target frequency");
+                        mlogw("Falling back to no frequency modulation since frequencyMax is either not set or set below target frequency");
                     }
                     else
                     {
-                        slogi("Effect modulation found, set to FREQUENCY");
+                        mlogi("Effect modulation found, set to FREQUENCY");
                     }
                 }
                 else if(strcicmp(temp, "AMPLIFY") == 0)
                 {
                     ds->hapticsettings.modulation = EFFECT_MODULATION_AMPLIFY;
-                    slogi("Effect modulation found, set to AMPLIFY");
+                    mlogi("Effect modulation found, set to AMPLIFY");
                 }
                 else if(strcicmp(temp, "NONE") == 0)
                 {
                     ds->hapticsettings.modulation = EFFECT_MODULATION_NONE;
-                    slogi("Effect modulation found, set to NONE");
+                    mlogi("Effect modulation found, set to NONE");
                 }
                 else
                 {
-                    slogw("%s is not a valid modulation type, falling back to no effect modulation", temp);
+                    mlogw("%s is not a valid modulation type, falling back to no effect modulation", temp);
                     ds->hapticsettings.modulation = EFFECT_MODULATION_NONE;
                 }
             }
@@ -754,7 +754,7 @@ int devsetup(const char* device_type, const char* device_subtype, const char* co
 
         if (ds->dev_type == SIMDEV_SOUND)
         {
-            slogi("reading configured sound device settings");
+            mlogi("reading configured sound device settings");
             ds->sounddevsettings.volume = 0;
             ds->sounddevsettings.pan = 0;
             ds->sounddevsettings.channels = 1;
@@ -824,7 +824,7 @@ int uiloadconfig(const char* config_file_str, int confignum, int configureddevic
     }
     else
     {
-        slogi("Parsing config file");
+        mlogi("Parsing config file");
 
         config_setting_t* config = NULL;
         config = config_lookup(&cfg, "configs");
@@ -848,15 +848,15 @@ int uiloadconfig(const char* config_file_str, int confignum, int configureddevic
             config_setting_lookup_string(config_device, "type", &device_subtype);
             found = config_setting_lookup_string(config_device, "config", &device_config_file);
 
-            slogt("device type: %s", device_type);
-            slogt("device sub type: %s", device_subtype);
+            mlogt("device type: %s", device_type);
+            mlogt("device sub type: %s", device_subtype);
             if(found == CONFIG_FALSE)
             {
                 device_config_file = NULL;
             }
             else
             {
-                slogt("device config file: %s", device_config_file);
+                mlogt("device config file: %s", device_config_file);
             }
             if (error == MONOCOQUE_ERROR_NONE)
             {
@@ -924,7 +924,7 @@ int device_settings_load(const char *config_file_str, int confignum, MonocoqueSe
         return -1;
     }
 
-    slogi("Parsing config file");
+    mlogi("Parsing config file");
     for (int i = 0; i < n; ++i)
     {
         DeviceSettings *ds = &items[i];
@@ -939,7 +939,7 @@ int device_settings_load(const char *config_file_str, int confignum, MonocoqueSe
             !config_setting_lookup_string(entry, "device", &type) ||
             type == NULL)
         {
-            slogw("Skipping device configuration %d: missing device/type", i);
+            mlogw("Skipping device configuration %d: missing device/type", i);
             continue;
         }
 
@@ -970,7 +970,7 @@ int getsingledevice(const char* config_file_str, int confignum, int devicenum, M
     }
     else
     {
-        slogi("Parsing config file");
+        mlogi("Parsing config file");
 
         config_setting_t* config = NULL;
         config = config_lookup(&cfg, "configs");
@@ -1000,15 +1000,15 @@ int getsingledevice(const char* config_file_str, int confignum, int devicenum, M
             config_setting_lookup_string(config_device, "type", &device_subtype);
             found = config_setting_lookup_string(config_device, "config", &device_config_file);
 
-            slogt("device type: %s", device_type);
-            slogt("device sub type: %s", device_subtype);
+            mlogt("device type: %s", device_type);
+            mlogt("device sub type: %s", device_subtype);
             if(found == CONFIG_FALSE)
             {
                 device_config_file = NULL;
             }
             else
             {
-                slogt("device config file: %s", device_config_file);
+                mlogt("device config file: %s", device_config_file);
             }
             if (error == MONOCOQUE_ERROR_NONE)
             {
@@ -1300,7 +1300,7 @@ int save_device_config(config_t *cfg, const char* configfile, int confignum, int
     if (cfg == NULL || ds == NULL)
         return 0;
 
-    slogd("Saving device with device num %i and confignum %i", devicenum, confignum);
+    mlogd("Saving device with device num %i and confignum %i", devicenum, confignum);
     configs = config_lookup(cfg, "configs");
     if (configs == NULL)
         return 0;
@@ -1387,7 +1387,7 @@ int save_device_config(config_t *cfg, const char* configfile, int confignum, int
 
     if(ds->has_haptic_effects == true)
     {
-        slogt("Saving haptic effect settings");
+        mlogt("Saving haptic effect settings");
         const HapticEffectSettings *hs = &ds->hapticsettings;
 
         set_int(device_entry, "frequency", hs->frequency);
@@ -1411,7 +1411,7 @@ int save_device_config(config_t *cfg, const char* configfile, int confignum, int
 
     if(ds->has_led_effects == true)
     {
-        slogt("Saving led effect settings");
+        mlogt("Saving led effect settings");
         const SerialDeviceSettings *ss = &ds->serialdevsettings;
 
         set_int(device_entry, "numleds", ss->numleds);
@@ -1475,7 +1475,7 @@ config_t *open_monocoque_config(const char *filename)
                 return cfg;
         }
 
-        sloge("Failed to read config file '%s' (line %d): %s", filename, config_error_line(cfg), config_error_text(cfg));
+        mloge("Failed to read config file '%s' (line %d): %s", filename, config_error_line(cfg), config_error_text(cfg));
 
         goto cleanup;
     }
@@ -1483,7 +1483,7 @@ config_t *open_monocoque_config(const char *filename)
     return cfg;
 
 error:
-    sloge("Failed to create config file '%s': %s", filename, strerror(errno));
+    mloge("Failed to create config file '%s': %s", filename, strerror(errno));
 
 cleanup:
     config_destroy(cfg);

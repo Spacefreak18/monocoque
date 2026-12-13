@@ -11,3 +11,6 @@
 [submodule "src/monocoque/helper/orcania"]
 	path = src/monocoque/helper/orcania
 	url = https://codeberg.org/spacefreak18/orcania
+[submodule "src/monocoque/muta"]
+	path = src/monocoque/muta
+	url = https://codeberg.org/spacefreak18/muta.git

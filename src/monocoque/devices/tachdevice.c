@@ -9,7 +9,7 @@
 #include "../helper/confighelper.h"
 #include "../helper/dirhelper.h"
 #include "../simulatorapi/simapi/simapi/simdata.h"
-#include "../slog/slog.h"
+#include "../muta/include/muta.h"
 
 int tachdev_update(USBDevice* usbdevice, SimData* simdata)
 {
@@ -20,17 +20,17 @@ int tachdev_update(USBDevice* usbdevice, SimData* simdata)
         case TACHDEV_UNKNOWN :
         case TACHDEV_REVBURNER :
             //this can go to revburner.c if it is too specific
-            slogt("getting pulses from lua file");
+            mlogt("getting pulses from lua file");
             lua_State* L = usbdevice->m.L;
 
             simdata_to_lua(L, simdata);
-            slogt("getting pulses from lua file");
+            mlogt("getting pulses from lua file");
             lua_setglobal(L, "simdata");
 
             lua_getglobal(L,"myFunc");
             if (lua_pcall(L, 0, 0, 0) != LUA_OK)
             {
-                sloge("Error calling Lua script: %s\n", lua_tostring(L, -1));
+                mloge("Error calling Lua script: %s\n", lua_tostring(L, -1));
             }
 
             lua_getglobal(L, "Pulses");
@@ -40,7 +40,7 @@ int tachdev_update(USBDevice* usbdevice, SimData* simdata)
             }
             lua_pop(L,1);
 
-            slogt("Settings tachometer pulses to %i", pulses);
+            mlogt("Settings tachometer pulses to %i", pulses);
             result = revburner_update(usbdevice, pulses);
             return result < 0 ? result : 0;
             break;
@@ -68,14 +68,14 @@ int tachdev_free(USBDevice* usbdevice)
 
 int tachdev_init(USBDevice* usbdevice, DeviceSettings* ds)
 {
-    slogi("initializing tachometer device...");
+    mlogi("initializing tachometer device...");
     int error = 0;
 
     // at this point all usb tach devices must have a device specific lua file
     if(does_file_exist(ds->specific_config_file) == true)
     {
         usbdevice->m.device_specific_config_file = strdup(ds->specific_config_file);
-        slogi("LUA config specified for this device... initializing... %s", usbdevice->m.device_specific_config_file);
+        mlogi("LUA config specified for this device... initializing... %s", usbdevice->m.device_specific_config_file);
 
         lua_State* L = luaL_newstate();
         luaL_openlibs(L);
@@ -83,7 +83,7 @@ int tachdev_init(USBDevice* usbdevice, DeviceSettings* ds)
         int status = luaL_loadfile(L, usbdevice->m.device_specific_config_file);
 
         if (status) {
-            sloge("Couldn't load lua file: %s\n", lua_tostring(L, -1));
+            mloge("Couldn't load lua file: %s\n", lua_tostring(L, -1));
             lua_close(usbdevice->m.L);
             error = -2;
         }
@@ -92,7 +92,7 @@ int tachdev_init(USBDevice* usbdevice, DeviceSettings* ds)
         {
             lua_setglobal(L,"myFunc");
             usbdevice->m.L = L;
-            slogi("LUA config setup successful.");
+            mlogi("LUA config setup successful.");
         }
 
         if(error < 0)
