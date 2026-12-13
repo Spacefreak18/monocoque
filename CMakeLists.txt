@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.18)
+cmake_minimum_required(VERSION 3.20)
 # detect if Monocoque is being used as a sub-project of another CMake project
 if(NOT DEFINED PROJECT_NAME)
     set(MONOCOQUE_SUBPROJECT OFF)
@@ -53,11 +53,11 @@ endif()
 
 set(CMAKE_EXE_LINKER_FLAGS "-Wl,--no-as-needed -ldl")
 set(LIBUSB_INCLUDE_DIR /usr/include/libusb-1.0)
-set(LIBXML_INCLUDE_DIR /usr/include/libxml2)
 
 FIND_PACKAGE(Lua)
 set(INCLUDE_DIRS ${LUA_INCLUDE_DIR})
 include_directories(${LUA_INCLUDE_DIR})
+
 if(Lua_FOUND AND NOT TARGET Lua::Lua)
   add_library(Lua::Lua INTERFACE IMPORTED)
   set_target_properties(
@@ -126,6 +126,14 @@ else()
     message(FATAL_ERROR "Either libprocps or libproc2 is required")
 endif()
 
+set(MUTA_VERSION_REQUIRED "1.4.21")
+find_package(Muta ${MUTA_VERSION_REQUIRED} REQUIRED)
+if ("${MUTA_VERSION_STRING}" VERSION_GREATER_EQUAL "${MUTA_VERSION_REQUIRED}")
+    message(STATUS "Muta found: ${MUTA_VERSION_STRING}")
+else ()
+    message( FATAL_ERROR "Muta version required: ${MUTA_VERSION_REQUIRED} - version installed: ${MUTA_VERSION_STRING}")
+endif ()
+
 #if(USE_PULSEAUDIO)
 #else()
 #endif()
@@ -133,21 +141,28 @@ endif()
 message("Using pulseaudio backend...")
 add_compile_definitions(USE_PULSEAUDIO=true)
 
+set(WITH_JOURNALD OFF)
+add_compile_definitions(M_DISABLE_JOURNALD=1)
+set(MUTA_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/monocoque/muta")
+set(MUTA_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/src/monocoque/muta")
+add_subdirectory("${MUTA_SOURCE_DIR}" "${MUTA_BINARY_DIR}")
+include_directories(
+    "${MUTA_SOURCE_DIR}/include"
+    "${MUTA_BINARY_DIR}"
+)
+
 add_subdirectory(src/monocoque/gameloop)
 add_subdirectory(src/monocoque/simulatorapi)
 add_subdirectory(src/monocoque/helper)
 add_subdirectory(src/monocoque/devices)
-add_compile_definitions(M_DISABLE_JOURNALD=1)
-set(WITH_JOURNALD OFF)
-add_subdirectory(src/monocoque/muta)
 
-target_link_libraries(monocoque m hidapi-hidraw pulse serialport argtable2 config gameloop helper devices muta_static simulatorapi uv xdg-basedir Lua::Lua)
+target_link_libraries(monocoque m hidapi-hidraw pulse serialport argtable2 config gameloop helper devices Muta::Muta simulatorapi uv xdg-basedir Lua::Lua)
 target_include_directories(monocoque PUBLIC ${LUA_INCLUDE_DIR})
-target_link_libraries(monocoque-cli m hidapi-hidraw pulse serialport argtable2 config gameloop helper devices muta_static simulatorapi uv xdg-basedir Lua::Lua)
+target_link_libraries(monocoque-cli m hidapi-hidraw pulse serialport argtable2 config gameloop helper devices Muta::Muta simulatorapi uv xdg-basedir Lua::Lua)
 target_include_directories(monocoque-cli PUBLIC ${LUA_INCLUDE_DIR})
 if(BUILD_GUI)
     add_subdirectory(src/monocoque/mgui)
-    target_link_libraries(monocoque-gui m hidapi-hidraw pulse serialport argtable2 config mgui gameloop helper devices muta_static simulatorapi uv xdg-basedir Lua::Lua)
+    target_link_libraries(monocoque-gui m hidapi-hidraw pulse serialport argtable2 config mgui gameloop helper devices Muta::Muta simulatorapi uv xdg-basedir Lua::Lua)
     target_include_directories(monocoque-gui PUBLIC ${LUA_INCLUDE_DIR})
 endif()
 
