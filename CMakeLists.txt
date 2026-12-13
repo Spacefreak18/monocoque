@@ -138,6 +138,7 @@ add_subdirectory(src/monocoque/simulatorapi)
 add_subdirectory(src/monocoque/helper)
 add_subdirectory(src/monocoque/devices)
 add_compile_definitions(M_DISABLE_JOURNALD=1)
+set(WITH_JOURNALD OFF)
 add_subdirectory(src/monocoque/muta)
 
 target_link_libraries(monocoque m hidapi-hidraw pulse serialport argtable2 config gameloop helper devices muta_static simulatorapi uv xdg-basedir Lua::Lua)
