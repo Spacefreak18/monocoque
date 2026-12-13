@@ -14,6 +14,7 @@
 #include "helper/confighelper.h"
 #include "simulatorapi/simapi/simapi/simdata.h"
 #include "slog/slog.h"
+#include "helper/orcania/include/orcania.h"
 
 #define PROGRAM_NAME "monocoque"
 
@@ -24,6 +25,21 @@ void display_banner()
     printf("__  /|_/ /_  / / /_   |/ /_  / / /  /    _  / / /  / / /  / / /__  __/   \n");
     printf("_  /  / / / /_/ /_  /|  / / /_/ // /___  / /_/ // /_/ // /_/ / _  /___   \n");
     printf("/_/  /_/  \\____/ /_/ |_/  \\____/ \\____/  \\____/ \\___\\_\\\\____/  /_____/   \n");
+}
+
+void orcanialib_loginfo(char* format, ...)
+{
+    slog_display(SLOG_INFO, 1, format);
+}
+
+void orcanialib_logdebug(char* format, ...)
+{
+    slog_display(SLOG_DEBUG, 1, format);
+}
+
+void orcanialib_logtrace(char* format, ...)
+{
+    slog_display(SLOG_TRACE, 1, format);
 }
 
 void SetSettingsFromParameters(Parameters* p, MonocoqueSettings* ms, char* configdir_str, char* cachedir_str)
@@ -37,19 +53,11 @@ void SetSettingsFromParameters(Parameters* p, MonocoqueSettings* ms, char* confi
     {
         if(p->user_specified_config_dir == true && does_directory_exist(p->config_dirpath))
         {
-            int e = asprintf(&ms->config_str, "%s/%s", p->config_dirpath, "monocoque.config");
-            if(e == -1)
-            {
-                slogw("Error allocationing string %s", "ConfigPath");
-            }
+            masprintf(&ms->config_str, "%s/%s", p->config_dirpath, "monocoque.config");
         }
         else
         {
-            int e = asprintf(&ms->config_str, "%s%s", configdir_str, "monocoque.config");
-            if(e == -1)
-            {
-                slogw("Error allocationing string %s", "ConfigDir");
-            }
+            masprintf(&ms->config_str, "%s%s", configdir_str, "monocoque.config");
         }
     }
 
@@ -64,11 +72,7 @@ void SetSettingsFromParameters(Parameters* p, MonocoqueSettings* ms, char* confi
         ms->log_filename_str = strdup("monocoque.log");
     }
 
-    int e = asprintf(&ms->tyre_diameter_config, "%s%s", cachedir_str, "diameters.config");
-    if(e == -1)
-    {
-        slogw("Error allocationing string %s", "diameters.config");
-    }
+    masprintf(&ms->tyre_diameter_config, "%s%s", cachedir_str, "diameters.config");
 
     ms->fps = p->fps;
 
@@ -177,6 +181,12 @@ int main(int argc, char** argv)
         slog_disable(SLOG_DEBUG);
     }
     xdgWipeHandle(&xdg);
+    orcania_set_log_info(orcanialib_loginfo);
+    if(p->verbosity_count>0)
+    {
+        orcania_set_log_debug(orcanialib_logdebug);
+        orcania_set_log_trace(orcanialib_logtrace);
+    }
 
     slogi("Testing monocoque config file: %s", ms->config_str);
     slogd("using diameters file %s %i", ms->tyre_diameter_config, ms->configcheck);

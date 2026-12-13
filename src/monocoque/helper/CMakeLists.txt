@@ -5,10 +5,14 @@ set(helper_source_files
   dirhelper.h
   confighelper.c
   confighelper.h
+  orcania/src/orcania.c
+  orcania/src/memory.c
+  orcania/src/base64.c
+  orcania/include/orcania.h
 )
 
 set(LIBXML_INCLUDE_DIR /usr/include/libxml2)
-include_directories("." ${LIBXML_INCLUDE_DIR})
+include_directories("." ${LIBXML_INCLUDE_DIR} "orcania/include")
 
 add_library(helper STATIC ${helper_source_files})
 

@@ -5,3 +5,9 @@
 [submodule "src/monocoque/mgui/nappgui_src"]
 	path = src/monocoque/mgui/nappgui_src
 	url = https://github.com/frang75/nappgui_src
+[submodule "src/monocoque/orcania"]
+	path = src/monocoque/orcania
+	url = https://codeberg.org/spacefreak18/orcania
+[submodule "src/monocoque/helper/orcania"]
+	path = src/monocoque/helper/orcania
+	url = https://codeberg.org/spacefreak18/orcania
