@@ -19,6 +19,14 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     "Debug" "Release")
 endif()
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_compile_definitions(_FORTIFY_SOURCE=3)
+endif()
+set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -O3")
+#set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -Wall -Wpedantic -Wextra -flto=auto -ffat-lto-objects")
+set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -Og")
+
+
 option(BUILD_GUI "Build GUI support" OFF)
 option(BUILD_SHARED "Build monocoque shared library" OFF)
 option(ENABLE_TESTS "Build test suite" OFF)
@@ -41,6 +49,7 @@ if(ENABLE_COVERAGE)
     add_compile_options($<$<COMPILE_LANGUAGE:C>:--coverage> $<$<COMPILE_LANGUAGE:C>:-O0>)
     add_link_options(--coverage)
 endif()
+
 
 set(CMAKE_EXE_LINKER_FLAGS "-Wl,--no-as-needed -ldl")
 set(LIBUSB_INCLUDE_DIR /usr/include/libusb-1.0)
@@ -202,11 +211,6 @@ else() # GCC/Clang warning option
     endif()
 endif()
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    add_compile_definitions(_FORTIFY_SOURCE=3)
-endif()
-set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -O3")
-set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -Og")
 
 # library
 # unit tests --only enable if requested AND we're not building as a sub-project
