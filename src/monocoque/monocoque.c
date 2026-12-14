@@ -167,7 +167,7 @@ int main(int argc, char** argv)
         orcania_set_log_debug(orcanialib_logdebug);
         mlog_level = M_LOG_LEVEL_DEBUG;
     }
-    if (ms->verbosity_count > 2)
+    if (ms->verbosity_count == 2)
     {
         orcania_set_log_trace(orcanialib_logtrace);
         mlog_level = M_LOG_LEVEL_TRACE;
