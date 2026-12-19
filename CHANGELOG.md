@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.6.0](https://github.com/Spacefreak18/monocoque/compare/0.5.0...0.6.0) (2026-12-19)
+
+
+### Features
+
+* Add add config button ([6c06a70](https://github.com/Spacefreak18/monocoque/commit/6c06a70902fa9a9159d8e2485ddc0d4b1fb536f9))
+* add orcania helper library and begin using asprintf wrapper ([fdb5cd0](https://github.com/Spacefreak18/monocoque/commit/fdb5cd05e6c179a8f74c20e8e53489c01d15156b))
+
+
+### Bug Fixes
+
+* disable journald ([13ee6d0](https://github.com/Spacefreak18/monocoque/commit/13ee6d0947c72f40f38d2616a4e136908164cca9))
+* pass lua serial tests ([c4e07af](https://github.com/Spacefreak18/monocoque/commit/c4e07aff17604da1e745efcc2fe6c8e93b1a37c4))
+* Pass missing log arguments & set serialdevice-&gt;port ([#64](https://github.com/Spacefreak18/monocoque/issues/64)) ([0ac200a](https://github.com/Spacefreak18/monocoque/commit/0ac200a6f1382d02eadd6e7c560ad5248f7343ff))
+* properly read log level ([a26b3c4](https://github.com/Spacefreak18/monocoque/commit/a26b3c40a3c6d988547960ad0085d9eea388189c))
+* restore console logging ([6f1cf9d](https://github.com/Spacefreak18/monocoque/commit/6f1cf9d7c8dea901a19d08bfc2df0e76ffaf2dfb))
+* update to latest orcania ([70535f7](https://github.com/Spacefreak18/monocoque/commit/70535f7a05e8758a8f96d6f59cd81063b6f364a4))
+* update to latest orcania to fix asprintf functions ([8b3592a](https://github.com/Spacefreak18/monocoque/commit/8b3592a1e1a354036aec48800e594db5ba963bf9))
+
 ## [0.5.0](https://github.com/Spacefreak18/monocoque/compare/0.4.0...0.5.0) (2026-11-20)
 
 
