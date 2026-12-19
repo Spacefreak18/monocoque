@@ -157,7 +157,7 @@ int main(int argc, char** argv)
     }
     fprintf(stderr, "settings applied\n");
 
-    int mlog_mode = M_LOG_MODE_FILE;
+    int mlog_mode = M_LOG_MODE_FILE|M_LOG_MODE_CONSOLE;
     int mlog_level = M_LOG_LEVEL_INFO;
     char* logfile = NULL;
     masprintf(&logfile, "%s/%s", ms->log_dirname_str, ms->log_filename_str);
