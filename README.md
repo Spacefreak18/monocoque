@@ -8,6 +8,8 @@ _  /  / / / /_/ /  / / / /_/ / /__ / /_/ / /_/ // /_/ //  __/
 ```
 Cross Platform device manager for driving and flight simulators, for use with common simulator software titles.
 
+Monocoque has a KISS style design. Using cross-platform libraries to interact with USB, Serial, Sound and UDP kernel subsystems. Each subsytesm in monocoque is implemented in such a way where adding a new device is a matter of adding one device specific module to handle initialization, closing, updating and some simple plumbing. This makes it different from Simhub in that it relies less on modules to supply additional functionality, instead believing that this simple generic approach with isolated specificity is enough to satisfy 80-90% of use cases.
+
 📚 **Usage Documentation:** [spacefreak18.github.io/simapi/](https://spacefreak18.github.io/simapi/)
 
 ## Features
