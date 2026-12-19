@@ -85,7 +85,7 @@ On Linux some titles need a compatibility exe from simshmbridge. Follow the link
 - libgtk3
 - libglu1-mesa
 - [simapi](https://github.com/spacefreak18/simapi)
-- [slog](https://github.com/kala13x/slog) (static)
+- [muta](https://codeberg.org/spacefreak18/muta) (static) (logging)
 - [nappgui](https://github.com/frang75/nappgui_src) (static) (for GUI)
 (sorta optional)
 - [simshmbridge](https://github.com/spacefreak18/simshmbridge) - for sims that need shared memory mapping like AC and Project Cars related.
