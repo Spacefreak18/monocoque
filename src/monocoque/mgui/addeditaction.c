@@ -12,6 +12,7 @@
 #include "../gameloop/gameloop.h"
 #include "../gameloop/loopdata.h"
 #include "../muta/include/muta.h"
+#include "../helper/orcania/include/orcania.h"
 
 
 test_loop_args* test_loop_data;
@@ -67,7 +68,10 @@ static void update_device_data_from_controls(AddDeviceData* data)
     {
         data->ds->dev_subtype = combo_get_selected(data->combo_select_device_subtype) + USBDevicesOffset;
     }
-    data->ds->specific_config_file = strdup(edit_get_text(data->lua_file_path));
+    if(data->lua_file_path != NULL)
+    {
+        data->ds->specific_config_file = o_strdup(edit_get_text(data->lua_file_path));
+    }
     data->ds->hapticsettings.tyre = combo_get_selected(data->combo_select_tyre);
     data->ds->hapticsettings.effect_type = combo_get_selected(data->combo_select_effect);
     data->ds->hapticsettings.modulation = combo_get_selected(data->combo_select_modulation);
