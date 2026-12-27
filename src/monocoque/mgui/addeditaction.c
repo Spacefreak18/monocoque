@@ -67,11 +67,28 @@ static void update_device_data_from_controls(AddDeviceData* data)
     {
         data->ds->dev_subtype = combo_get_selected(data->combo_select_device_subtype) + USBDevicesOffset;
     }
+    data->ds->specific_config_file = strdup(edit_get_text(data->lua_file_path));
     data->ds->hapticsettings.tyre = combo_get_selected(data->combo_select_tyre);
     data->ds->hapticsettings.effect_type = combo_get_selected(data->combo_select_effect);
     data->ds->hapticsettings.modulation = combo_get_selected(data->combo_select_modulation);
 }
 
+static void i_OnFileOpen(AddDeviceData* data, Event *e)
+{
+    const char_t *type[] = {"lua", "lua"};
+    const char_t *caption = "select lua config file";
+    const char_t *file = comwin_open_file(data->apppointer->window, caption, type, 2, NULL, NULL);
+    if(file != NULL)
+    {
+        //hopefully we get here only if the user picked a file
+        data->ds->specific_config_file = strdup(file);
+        data->ds->has_config = true;
+        edit_text(data->lua_file_path, file);
+        button_state(data->check_use_lua, true);
+    }
+
+    //fprintf(stderr, "opened %s\n", file);
+}
 
 static void i_OnTestDevice(AddDeviceData *data, Event *e)
 {
@@ -328,7 +345,7 @@ static void addLedDeviceLayout(AddDeviceData* data)
 static void i_OnSaveDevice(AddDeviceData *data, Event *e)
 {
     update_device_data_from_controls(data);
-    mlogd("Attempting save of device class %i device type %i device %s", data->ds->dev_type, data->ds->dev_subtype, data->ds->dev);
+    mlogd("Attempting save of device class %i device type %i device %s specific config %s", data->ds->dev_type, data->ds->dev_subtype, data->ds->dev, data->ds->specific_config_file);
 
     save_device_config(data->ms->cfg, data->ms->config_str, data->confignum, data->devicenum, data->ds);
 
@@ -479,9 +496,9 @@ static Layout *i_modal_layout(AddDeviceData *data, App* app, MonocoqueSettings* 
 
     struct _add_device_t* subwindow = data;
 
-    subwindow->main_outer_layout = layout_create(1,11);
+    subwindow->main_outer_layout = layout_create(1,12);
     subwindow->top_selection_layout = layout_create(4,1);
-    subwindow->general_settings_layout = layout_create(4, 1);
+    subwindow->general_settings_layout = layout_create(4, 2);
 
 
     // device class specific settings ( max 1 row so far )
@@ -514,6 +531,16 @@ static Layout *i_modal_layout(AddDeviceData *data, App* app, MonocoqueSettings* 
     layout_label(subwindow->general_settings_layout, subwindow->label_fps, 0, 0);
     layout_edit(subwindow->general_settings_layout, subwindow->edit_fps, 1, 0);
 
+    subwindow->label_use_lua = label_create();
+    subwindow->check_use_lua = button_check();
+    subwindow->lua_file_path = edit_create();
+    subwindow->open_file_dialog = button_push();
+    label_text(subwindow->label_use_lua, "use lua");
+    layout_label(subwindow->general_settings_layout, subwindow->label_use_lua, 0, 1);
+    layout_button(subwindow->general_settings_layout, subwindow->check_use_lua, 1, 1);
+    layout_edit(subwindow->general_settings_layout, subwindow->lua_file_path, 2, 1);
+    layout_button(subwindow->general_settings_layout, subwindow->open_file_dialog, 3, 1);
+    button_OnClick(subwindow->open_file_dialog, listener(data, i_OnFileOpen, AddDeviceData));
 
     cell_dbind(layout_cell(subwindow->top_selection_layout, 1, 0), DeviceSettings, uint32_t, dev_type);
     cell_dbind(layout_cell(subwindow->top_selection_layout, 3, 0), DeviceSettings, uint32_t, dev_subtype);
@@ -573,11 +600,19 @@ static Layout *i_modal_layout(AddDeviceData *data, App* app, MonocoqueSettings* 
 
         return subwindow->main_outer_layout;
     }
-
-    char str0[255];
-    sprintf(str0, "%s", data->ds->dev);
-    combo_add_elem(subwindow->combo_select_device, str0, NULL);
     
+    char str0[255];
+    if(data->ds->dev != NULL)
+    {
+        sprintf(str0, "%s", data->ds->dev);
+        combo_add_elem(subwindow->combo_select_device, str0, NULL);
+    }
+    if(data->ds->has_config == true)
+    {
+        sprintf(str0, "%s", data->ds->specific_config_file);
+        edit_text(subwindow->lua_file_path, str0);
+        button_state(data->check_use_lua, true);
+    }
 
     subwindow->cell_top_selection_layout = layout_cell(subwindow->main_outer_layout, 0, 0);
     cell_enabled(subwindow->cell_top_selection_layout, false);
@@ -601,6 +636,7 @@ static Layout *i_modal_layout(AddDeviceData *data, App* app, MonocoqueSettings* 
     }
     if(data->ds->dev_type == SIMDEV_USB)
     {
+        combo_add_elem(subwindow->combo_select_device_class, "USB", NULL);
         populateUSBSubTypesCombo(data->combo_select_device_subtype);
         populateUSBTachometerTypesCombo(data->combo_select_device);
         //TODO: eventually add device detection or a different approach, this drop down will become untenable

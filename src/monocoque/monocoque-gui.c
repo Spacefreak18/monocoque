@@ -160,7 +160,7 @@ int monocoque_initialize(int argc, char** argv)
         orcania_set_log_debug(orcanialib_logdebug);
         mlog_level = M_LOG_LEVEL_DEBUG;
     }
-    if (ms->verbosity_count == 2)
+    if (ms.verbosity_count == 2)
     {
         orcania_set_log_trace(orcanialib_logtrace);
         mlog_level = M_LOG_LEVEL_TRACE;
@@ -559,6 +559,7 @@ static App *i_create(void)
     dbind(DeviceSettings, DeviceType, dev_type);
     dbind(DeviceSettings, uint32_t, dev_subtype);
     dbind(DeviceSettings, uint32_t, fps);
+    dbind(DeviceSettings, bool, has_config);
     //gui stuff
     App *app = heap_new0(App);
 

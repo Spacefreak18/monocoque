@@ -22,7 +22,10 @@ struct _add_device_t
     Layout* general_settings_layout;
     Label* label_fps;
     Edit* edit_fps;
+    Label* label_use_lua;
     Button* check_use_lua;
+    Edit* lua_file_path;
+    Button* open_file_dialog;
 
     Layout* empty_device_sublayout;
 
