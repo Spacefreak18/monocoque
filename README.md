@@ -156,9 +156,9 @@ cmake -DBUILD_GUI=on ..; make clean; make;
 ```
 The run the gmonocoque binary that is created.
 Here are some screenshots.
-[![gmono-main.png](https://postimg.cc/sMvNsX1r)
-[![gmono-edit.png](https://postimg.cc/gxnTmJrd)
-[![gmono-test.png](https://postimg.cc/yDkbsdWC)
+[![gmono-main.png]https://i.postimg.cc/g2DFyLWn/gmono-main.png](https://postimg.cc/sMvNsX1r)
+[![gmono-edit.png]https://i.postimg.cc/8zHQdfSF/gmono-edit.png](https://postimg.cc/gxnTmJrd)
+[![gmono-test.png]https://i.postimg.cc/rwJXGRks/gmono-test.png](https://postimg.cc/yDkbsdWC)
 
 ## Join the Discussion
 [Sim Racing Matrix Space](https://matrix.to/#/#simracing:matrix.org)
