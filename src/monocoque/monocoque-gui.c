@@ -15,6 +15,7 @@
 
 #include <nappgui.h>
 #include <gui/guiall.h>
+#include "res_app.h"
 
 
 #define PROGRAM_NAME "monocoque"
@@ -502,6 +503,9 @@ static App *i_create(void)
     monocoque_initialize(m_argc, m_argv);
     ms.cfg = open_monocoque_config(ms.config_str);
     mlogd("opened monocoque configuration");
+
+    gui_respack(res_app_respack);
+    gui_language("");
 
     // find a better spot for this
     dbind(SimData, uint32_t, velocity);

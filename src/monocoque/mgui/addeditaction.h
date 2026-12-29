@@ -20,6 +20,8 @@ struct _add_device_t
     Edit* edit_select_device;
 
     Layout* general_settings_layout;
+    Layout* general_settings_layoutA;
+    Layout* general_settings_layoutB;
     Label* label_fps;
     Edit* edit_fps;
     Label* label_use_lua;

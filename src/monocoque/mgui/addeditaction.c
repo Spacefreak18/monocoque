@@ -2,6 +2,7 @@
 
 #include <nappgui.h>
 #include <gui/guiall.h>
+#include "res_app.h"
 
 #include "addeditaction.h"
 #include "testaction.h"
@@ -502,7 +503,9 @@ static Layout *i_modal_layout(AddDeviceData *data, App* app, MonocoqueSettings* 
 
     subwindow->main_outer_layout = layout_create(1,12);
     subwindow->top_selection_layout = layout_create(4,1);
-    subwindow->general_settings_layout = layout_create(4, 2);
+    subwindow->general_settings_layout = layout_create(1, 2);
+    subwindow->general_settings_layoutA = layout_create(4, 1);
+    subwindow->general_settings_layoutB = layout_create(4, 1);
 
 
     // device class specific settings ( max 1 row so far )
@@ -527,31 +530,33 @@ static Layout *i_modal_layout(AddDeviceData *data, App* app, MonocoqueSettings* 
 
 
 
-    layout_label(subwindow->general_settings_layout, subwindow->label_select_device, 2, 0);
-    layout_combo(subwindow->general_settings_layout, subwindow->combo_select_device, 3, 0);
+    layout_label(subwindow->general_settings_layoutA, subwindow->label_select_device, 2, 0);
+    layout_combo(subwindow->general_settings_layoutA, subwindow->combo_select_device, 3, 0);
     subwindow->edit_fps = edit_create();
     subwindow->label_fps = label_create();
     label_text(subwindow->label_fps, "fps: ");
-    layout_label(subwindow->general_settings_layout, subwindow->label_fps, 0, 0);
-    layout_edit(subwindow->general_settings_layout, subwindow->edit_fps, 1, 0);
+    layout_label(subwindow->general_settings_layoutA, subwindow->label_fps, 0, 0);
+    layout_edit(subwindow->general_settings_layoutA, subwindow->edit_fps, 1, 0);
 
     subwindow->label_use_lua = label_create();
     subwindow->check_use_lua = button_check();
     subwindow->lua_file_path = edit_create();
     subwindow->open_file_dialog = button_push();
+    button_image(subwindow->open_file_dialog, gui_image(FOLDER24_PNG));
     label_text(subwindow->label_use_lua, "use lua");
-    layout_label(subwindow->general_settings_layout, subwindow->label_use_lua, 0, 1);
-    layout_button(subwindow->general_settings_layout, subwindow->check_use_lua, 1, 1);
-    layout_edit(subwindow->general_settings_layout, subwindow->lua_file_path, 2, 1);
-    layout_button(subwindow->general_settings_layout, subwindow->open_file_dialog, 3, 1);
+    layout_label(subwindow->general_settings_layoutB, subwindow->label_use_lua, 0, 0);
+    layout_button(subwindow->general_settings_layoutB, subwindow->check_use_lua, 1, 0);
+    layout_button(subwindow->general_settings_layoutB, subwindow->open_file_dialog, 2, 0);
+    layout_edit(subwindow->general_settings_layoutB, subwindow->lua_file_path, 3, 0);
+    layout_hexpand(subwindow->general_settings_layoutB, 3);
     button_OnClick(subwindow->open_file_dialog, listener(data, i_OnFileOpen, AddDeviceData));
 
     cell_dbind(layout_cell(subwindow->top_selection_layout, 1, 0), DeviceSettings, uint32_t, dev_type);
     cell_dbind(layout_cell(subwindow->top_selection_layout, 3, 0), DeviceSettings, uint32_t, dev_subtype);
-    cell_dbind(layout_cell(subwindow->general_settings_layout, 1, 0), DeviceSettings, uint32_t, fps);
-    layout_dbind(subwindow->general_settings_layout, NULL, DeviceSettings);
+    cell_dbind(layout_cell(subwindow->general_settings_layoutA, 1, 0), DeviceSettings, uint32_t, fps);
+    layout_dbind(subwindow->general_settings_layoutA, NULL, DeviceSettings);
     layout_dbind(subwindow->top_selection_layout, NULL, DeviceSettings);
-    layout_dbind_obj(subwindow->general_settings_layout, data->ds, DeviceSettings);
+    layout_dbind_obj(subwindow->general_settings_layoutA, data->ds, DeviceSettings);
 
     subwindow->device_specific_panel = device_specific_panel_create(data);
     panel_visible_layout(data->device_specific_panel, 0);
@@ -570,13 +575,14 @@ static Layout *i_modal_layout(AddDeviceData *data, App* app, MonocoqueSettings* 
     button_OnClick(subwindow->save_button, listener(data, i_OnSaveDevice, AddDeviceData));
 
 
-
     layout_layout(subwindow->main_outer_layout, subwindow->top_selection_layout, 0, 0);
     layout_layout(subwindow->main_outer_layout, subwindow->general_settings_layout, 0, 1);
     layout_panel(subwindow->main_outer_layout, subwindow->device_specific_panel, 0, 2);
     layout_layout(subwindow->main_outer_layout, subwindow->led_device_sublayout, 0, 3);
     layout_layout(subwindow->main_outer_layout, subwindow->haptic_effect_sublayout, 0, 4);
     layout_layout(subwindow->main_outer_layout, subwindow->add_save_test_layout, 0, 7);
+    layout_layout(subwindow->general_settings_layout, subwindow->general_settings_layoutA, 0, 0);
+    layout_layout(subwindow->general_settings_layout, subwindow->general_settings_layoutB, 0, 1);
 
     subwindow->cell_led_device_layout = layout_cell(subwindow->main_outer_layout, 0, 3);
     subwindow->cell_haptic_effect_layout = layout_cell(subwindow->main_outer_layout, 0, 4);
