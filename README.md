@@ -147,6 +147,19 @@ See the dedicated [How To](HOW-TO-USE.md) for detailed instructions to set up an
     valgrind -v --leak-check=full --show-leak-kinds=all --suppressions=../.valgrindrc ./monocoque play
 ```
 
+### Default GUI
+Current an experimental native gtk GUI exists if you build from source. It creates a gmonocoque binary in addition to the cli monocoque binary.
+It can be built with
+```
+mkdir build; cd build;
+cmake -DBUILD_GUI=on ..; make clean; make;
+```
+The run the gmonocoque binary that is created.
+Here are some screenshots.
+[![gmono-main.png](https://postimg.cc/sMvNsX1r)
+[![gmono-edit.png](https://postimg.cc/gxnTmJrd)
+[![gmono-test.png](https://postimg.cc/yDkbsdWC)
+
 ## Join the Discussion
 [Sim Racing Matrix Space](https://matrix.to/#/#simracing:matrix.org)
 
